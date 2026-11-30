@@ -167,6 +167,17 @@
   color: #718096;
   font-size: 0.78rem;
 }
+.registrar{
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 13px;
+  color: #fff;
+  background: var(--pin-color, #21c45b);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
 .register,
 .vet-actions a {
   border: 0;
