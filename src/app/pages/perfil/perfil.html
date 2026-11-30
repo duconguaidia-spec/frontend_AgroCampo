@@ -1,48 +1,78 @@
 <div class="profile-page">
   <app-site-header />
   <main class="profile-main">
-    <section class="profile-shell">
-      <aside class="profile-summary">
-        <div class="portrait" (click)="abrirModalFoto()" [class.clickable]="perfil.foto">
-          @if (perfil.foto) {
-            <img [src]="perfil.foto" alt="Foto de perfil" class="portrait-img" />
-          } @else {
-            {{ iniciales }}
+    <section class="profile-shell" [class.is-editing]="edicion()">
+      @if (edicion(); as borrador) {
+        <form class="profile-form" aria-labelledby="profile-form-title" (ngSubmit)="guardar()">
+          <div class="form-heading">
+            <p>Roles y usuarios</p>
+            <h2 id="profile-form-title">Información personal</h2>
+            <span>Estos datos se usan para personalizar tu experiencia dentro de la plataforma.</span>
+          </div>
+          <div class="fields">
+            <label>Nombre
+              <input [(ngModel)]="borrador.nombre" name="nombre" placeholder="Ingrese su nombre" [disabled]="guardando()" />
+            </label>
+            <label>Apellido
+              <input [(ngModel)]="borrador.apellido" name="apellido" placeholder="Ingrese su apellido" [disabled]="guardando()" />
+            </label>
+            <label>Teléfono
+              <input [(ngModel)]="borrador.telefono" name="telefono" placeholder="Ingrese su teléfono" [disabled]="guardando()" />
+            </label>
+            <label>Ubicación
+              <input [(ngModel)]="borrador.ubicacion" name="ubicacion" placeholder="Ingrese su ubicación" [disabled]="guardando()" />
+            </label>
+          </div>
+          <section class="interests">
+            <h3>Intereses</h3>
+            <p>Selecciona los temas sobre los que quieres recibir recomendaciones.</p>
+            <div>
+              @for (interes of intereses; track interes) {
+                @let seleccionado = borrador.intereses.includes(interes);
+                <button type="button" [class.selected]="seleccionado" [attr.aria-pressed]="seleccionado"
+                  [disabled]="guardando()" (click)="alternarInteres(borrador, interes)">
+                  {{ seleccionado ? '✓ ' : '' }}{{ interes }}
+                </button>
+              }
+            </div>
+          </section>
+          @if (error()) { <p class="profile-error" role="alert">{{ error() }}</p> }
+          <div class="save-row">
+            <span class="profile-status" role="status">@if (guardando()) { Guardando… }</span>
+            <button type="button" class="profile-action secondary" [disabled]="guardando()" (click)="cancelarEdicion()">Cancelar</button>
+            <button type="submit" class="profile-action" [disabled]="guardando()">Guardar cambios</button>
+          </div>
+        </form>
+      } @else {
+        <div class="profile-summary">
+          @if (perfil(); as datos) {
+            <button type="button" class="portrait" [disabled]="!datos.foto" aria-label="Ampliar foto de perfil" (click)="abrirModalFoto()">
+              @if (datos.foto) {
+                <img [src]="datos.foto" alt="" class="portrait-img" />
+              } @else {
+                {{ (datos.nombre.charAt(0) + datos.apellido.charAt(0)).toUpperCase() }}
+              }
+            </button>
+            <button type="button" class="foto-upload" [disabled]="ocupado()" (click)="fotoInput.click()">Cambiar foto</button>
+            <input #fotoInput type="file" accept="image/png,image/jpeg,image/gif" (change)="onFotoSeleccionada($event)" hidden />
+            <p class="role-pill">{{ datos.rol }}</p>
+            <h1>{{ datos.nombre }}<br />{{ datos.apellido }}</h1>
+            <p class="location">⌖ {{ datos.ubicacion }}</p>
+            <div class="summary-note">
+              <strong>Perfil AgroCampo</strong>
+              <span>Actualiza tus datos e intereses para recibir contenido más relevante.</span>
+            </div>
+            <button type="button" class="profile-action" [disabled]="ocupado()" (click)="iniciarEdicion()">Actualizar información</button>
           }
+          @if (error()) { <p class="profile-error" role="alert">{{ error() }}</p> }
+          <p class="profile-status" role="status">
+            @if (cargando()) { Cargando perfil… }
+            @else if (guardando()) { Guardando… }
+            @else if (subiendo()) { Subiendo foto… }
+            @else if (guardado()) { Cambios guardados correctamente. }
+          </p>
         </div>
-        <label class="foto-upload">
-          Cambiar foto
-          <input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="!disponible() || subiendo() || guardando()" (change)="onFotoSeleccionada($event)" hidden />
-        </label>
-        <p class="role-pill">{{ perfil.rol }}</p>
-        <h1>{{ perfil.nombre }}<br />{{ perfil.apellido }}</h1>
-        <p class="location">⌖ {{ perfil.ubicacion }}</p>
-        <div class="summary-note"><strong>Perfil AgroCampo</strong><span>Actualiza tus datos e intereses para recibir
-            contenido más relevante.</span></div>
-      </aside>
-      <section class="profile-form" aria-labelledby="profile-form-title">
-        <div class="form-heading">
-          <p>Roles y usuarios</p>
-          <h2 id="profile-form-title">Información personal</h2><span>Estos datos se usan para personalizar tu
-            experiencia dentro de la plataforma.</span>
-        </div>
-        <div class="fields"><label>Nombre<input [(ngModel)]="perfil.nombre" name="nombre"
-              placeholder="Ingrese su nombre" /></label><label>Apellido<input [(ngModel)]="perfil.apellido"
-              name="apellido" placeholder="Ingrese su apellido" /></label><label>Teléfono<input
-              [(ngModel)]="perfil.telefono" name="telefono"
-              placeholder="Ingrese su teléfono" /></label><label>Ubicación<input [(ngModel)]="perfil.ubicacion"
-              name="ubicacion" placeholder="Ingrese su ubicación" /></label></div>
-        <section class="interests">
-          <h3>Intereses</h3>
-          <p>Selecciona los temas sobre los que quieres recibir recomendaciones.</p>
-          <div>@for (interes of intereses; track interes) { <button type="button"
-              [class.selected]="interesesActivos.has(interes)" (click)="alternarInteres(interes)">{{
-              interesesActivos.has(interes) ? '✓ ' : '' }}{{ interes }}</button> }</div>
-        </section>
-        @if (error()) { <p role="alert">{{ error() }}</p> }
-        <div class="save-row"><span role="status">@if (cargando()) { Cargando perfil… } @else if (subiendo()) { Subiendo foto… } @else if (guardando()) { Guardando… } @else if (guardado) { Cambios guardados correctamente. }</span><button
-            type="button" [disabled]="!disponible() || guardando() || subiendo()" (click)="guardar()">Guardar cambios</button></div>
-      </section>
+      }
     </section>
   </main>
   <app-site-footer />
@@ -50,7 +80,7 @@
   @if (mostrarModalFoto) {
     <div class="foto-modal-overlay" (click)="cerrarModalFoto()">
       <button class="foto-modal-cerrar" (click)="cerrarModalFoto()">✕</button>
-      <img [src]="perfil.foto" alt="Foto de perfil ampliada" class="foto-modal-img" (click)="$event.stopPropagation()" />
+      <img [src]="perfil()?.foto" alt="Foto de perfil ampliada" class="foto-modal-img" (click)="$event.stopPropagation()" />
     </div>
   }
 </div>

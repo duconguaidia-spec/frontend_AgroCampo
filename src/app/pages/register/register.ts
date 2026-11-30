@@ -10,12 +10,13 @@ import {
   ValidationErrors
 } from '@angular/forms';
 import { AutenticacionService, RolUsuario } from '../../services/autenticacion';
+import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent],
   templateUrl: './register.html',
-  styleUrl: './register.css',
+  styleUrl: '../../shared/acceso-layout/acceso-form.css',
 })
 
 export class RegisterComponent {

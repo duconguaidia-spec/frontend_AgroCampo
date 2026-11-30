@@ -1,88 +1,44 @@
-<main class="login-page">
+<app-acceso-layout titulo="Inicio de sesión">
+  <form class="access-form" [formGroup]="loginForm" (ngSubmit)="iniciarSesion()" novalidate>
+    @if (mensajeError) {
+      <p class="error-message" role="alert">{{ mensajeError }}</p>
+    }
+    <div class="form-group">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" formControlName="correo" placeholder="nombre@correo.com"
+        autocomplete="username" [class.input-error]="campoInvalido('correo')" />
+      @if (campoInvalido('correo')) {
+        <small class="error-message">Ingresa un correo electrónico válido.</small>
+      }
+    </div>
 
-  <section class="login-shell" aria-labelledby="login-title">
-    <header class="login-header">
-
-      <div class="logo-frame">
-        <img class="login-logo" src="assets/images/logo_agrocampo.png" alt="Logo de AgroCampo" />
-      </div>
-
-      <h1>AgroCampo</h1>
-    </header>
-
-    <section class="form-card">
-      <nav class="tabs" aria-label="Acceso a la cuenta">
-        <span class="btn-Inicia-Sesion active" aria-current="page">
-          Inicio sesión
-        </span>
-
-        <a class="btn-crear-cuenta" routerLink="/register">
-          Regístrate
-        </a>
-      </nav>
-
-      <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()" novalidate>
-        @if (mensajeError) {
-        <p class="error-message" role="alert">{{ mensajeError }}</p>
-        }
-        <div class="form-group">
-          <label for="correo">Correo personal</label>
-
-          <input id="correo" type="email" formControlName="correo" placeholder="Ingrese su correo" autocomplete="email"
-            [class.input-error]="campoInvalido('correo')" />
-
-          @if (campoInvalido('correo')) {
-          <small class="error-message">
-            Ingresa un correo electrónico válido.
-          </small>
-          }
-        </div>
-
-        <div class="form-group">
-          <div class="label-row">
-            <label for="contrasena">Contraseña</label>
-
-            <a class="forgot-password" (click)="recuperarContrasena()">
-              ¿Olvidaste tu contraseña?
-            </a>
-          </div>
-
-          <div class="password-field">
-            <input id="contrasena" [type]="mostrarContrasena ? 'text' : 'password'" formControlName="contrasena"
-              placeholder="Ingrese su contraseña" autocomplete="current-password"
-              [class.input-error]="campoInvalido('contrasena')" />
-
-            <button class="password-button" type="button" (click)="mostrarContrasena = !mostrarContrasena"
-              [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'">
-              👁
-            </button>
-          </div>
-
-          @if (campoInvalido('contrasena')) {
-          <small class="error-message">
-            La contraseña debe tener mínimo 6 caracteres.
-          </small>
-          }
-        </div>
-
-        <label class="remember-option">
-          <input type="checkbox" formControlName="recordarme" />
-          <span>Recordarme</span>
-        </label>
-
-        <button class="submit-button" type="submit">
-          Iniciar sesión
+    <div class="form-group">
+      <label for="contrasena">Contraseña</label>
+      <div class="password-field">
+        <input id="contrasena" [type]="mostrarContrasena ? 'text' : 'password'" formControlName="contrasena"
+          placeholder="Ingrese su contraseña" autocomplete="current-password"
+          [class.input-error]="campoInvalido('contrasena')" />
+        <button class="password-button" type="button" (click)="mostrarContrasena = !mostrarContrasena"
+          [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <span class="password-eye" [class.is-visible]="mostrarContrasena" aria-hidden="true"></span>
         </button>
-      </form>
-    </section>
+      </div>
+      @if (campoInvalido('contrasena')) {
+        <small class="error-message">La contraseña debe tener mínimo 6 caracteres.</small>
+      }
+    </div>
 
-    <p class="register-text">
-      ¿No tienes una cuenta?
-      <a routerLink="/register">Regístrate</a>
-    </p>
-  </section>
+    <a class="forgot-password" routerLink="/recuperacion-contrasena">¿Olvidaste tu contraseña?</a>
 
-  <footer>
-    2026 - SISTEMA DE GESTIÓN DE INFORMACIÓN AGROPECUARIA Y VETERINARIA AGROCAMPO
-  </footer>
-</main>
+    <label class="remember-option">
+      <input type="checkbox" formControlName="recordarme" />
+      <span>Recordarme</span>
+    </label>
+
+    <button class="submit-button" type="submit" [disabled]="ingresando()">
+      {{ ingresando() ? 'Iniciando sesión…' : 'Iniciar sesión' }}
+    </button>
+  </form>
+
+  <p class="access-switch">¿No tienes una cuenta? <a routerLink="/register">Crea una cuenta</a></p>
+</app-acceso-layout>
