@@ -1,0 +1,20 @@
+<main class="access-main">
+  <section class="access-card" aria-labelledby="access-title">
+    <div class="access-landscape" aria-hidden="true"></div>
+    <div class="access-content">
+      <header class="access-header">
+        <a class="access-brand" routerLink="/pagina-de-inicio" aria-label="AgroCampo, volver a la portada">
+          <img src="assets/images/logo_agrocampo.png" alt="" />
+          <span>AgroCampo</span>
+        </a>
+        <a class="access-back" routerLink="/pagina-de-inicio">Volver a la portada</a>
+      </header>
+      <h1 id="access-title">{{ titulo() }}</h1>
+      <ng-content />
+    </div>
+  </section>
+</main>
+
+<footer class="access-footer">
+  {{ anio }} - Sistema de gestión de información agropecuaria y veterinaria AgroCampo
+</footer>

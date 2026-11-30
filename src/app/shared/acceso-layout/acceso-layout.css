@@ -1,0 +1,102 @@
+:host {
+  --acceso-acento: #f8faf7;
+  --acceso-texto: #eff6f1;
+  --acceso-texto-suave: #d0e1d3;
+  --acceso-texto-campo: #f1f5f2;
+  --acceso-panel: #10421d;
+  --acceso-campo: #365e40;
+  --acceso-borde: #05350d;
+  --acceso-borde-tarjeta: #85986d;
+  --acceso-error: #ffc4b8;
+  --acceso-ancho: 490px;
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    linear-gradient(180deg, #0d211a38, #0d211a7a 58%, #14291fe8),
+    url('../../../assets/images/campo_atardecer.jpg') center / cover,
+    #36523b;
+  color: var(--acceso-texto);
+}
+
+:host(.registro) {
+  --acceso-ancho: 610px;
+}
+
+.access-main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: clamp(14px, 4vw, 34px);
+}
+
+.access-card {
+  width: min(100%, var(--acceso-ancho));
+  border: 1px solid var(--acceso-borde-tarjeta);
+  border-radius: 26px;
+  background: var(--acceso-panel);
+  box-shadow: 0 16px 36px rgb(7 27 21 / 35%);
+}
+
+.access-landscape {
+  height: clamp(108px, 20vw, 148px);
+  border-bottom: 2px solid #c3a36c;
+  border-radius: 25px 25px 0 0;
+  background:
+    linear-gradient(180deg, transparent 45%, rgb(28 51 31 / 26%)),
+    url('../../../assets/images/ganado-acceso.jpg') center 72% / cover,
+    #36523b;
+}
+
+.access-content {
+  padding: 0 clamp(18px, 3.2vw, 32px) clamp(18px, 3.2vw, 32px);
+}
+
+.access-header {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin: -29px 0 14px;
+}
+
+.access-brand {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: var(--acceso-texto);
+  font: 700 1.25rem Georgia, 'Times New Roman', serif;
+  text-decoration: none;
+}
+
+.access-brand img {
+  width: 60px;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 1px solid var(--acceso-borde-tarjeta);
+  border-radius: 50%;
+  background: var(--acceso-acento);
+  box-shadow: 0 3px 8px rgb(28 51 31 / 18%);
+  object-fit: contain;
+}
+
+.access-back {
+  color: var(--acceso-texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.access-card h1 {
+  margin: 0 0 15px;
+  font: 700 clamp(1.65rem, 3.7vw, 2.25rem) / 1.1 Georgia, 'Times New Roman', serif;
+  text-align: center;
+}
+
+.access-footer {
+  padding: 8px 16px 14px;
+  color: #b9dfad;
+  font-size: 0.75rem;
+  text-align: center;
+}
