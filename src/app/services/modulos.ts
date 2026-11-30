@@ -25,7 +25,7 @@ export class ModulosService {
     return this.http.get<{ data: T }>(`${this.base}/${ruta}`).pipe(timeout(12000), map(({ data }) => data));
   }
 
-  crear<T>(recurso: string, datos: object): Observable<T> {
-    return this.http.post<{ data: T }>(`${this.base}/${recurso}`, datos).pipe(timeout(12000), map(({ data }) => data));
+  crear<T>(recurso: string, datos: object, esperaMs = 12000): Observable<T> {
+    return this.http.post<{ data: T }>(`${this.base}/${recurso}`, datos).pipe(timeout(esperaMs), map(({ data }) => data));
   }
 }
