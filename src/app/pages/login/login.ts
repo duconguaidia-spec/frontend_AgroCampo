@@ -2,14 +2,15 @@ import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AutenticacionService } from '../../services/autenticacion';
+import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout';
 
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  styleUrl: '../../shared/acceso-layout/acceso-form.css',
 })
 export class LoginComponent {
   mostrarContrasena = false;
@@ -64,8 +65,5 @@ export class LoginComponent {
   }
   register(): void {
     this.router.navigate(['/register']);
-  }
-  recuperarContrasena(): void {
-    this.router.navigate(['/recuperacion-contrasena']);
   }
 }

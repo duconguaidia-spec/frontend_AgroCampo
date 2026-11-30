@@ -3,7 +3,7 @@
 }
 .site-footer {
   color: #fff;
-  background: linear-gradient(135deg, #17356f, #234e9b 55%, #163d80);
+  background: var(--site-footer-background, linear-gradient(135deg, #17356f, #234e9b 55%, #163d80));
 }
 .footer-content {
   display: grid;
@@ -13,7 +13,7 @@
   margin: auto;
   padding: 34px clamp(22px, 6vw, 94px) 28px;
 }
-.footer-brand a {
+.footer-brand > a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -27,6 +27,38 @@
   width: 56px;
   height: 56px;
   object-fit: contain;
+}
+.footer-access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.footer-access a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #dcecff;
+  color: #06244a;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.footer-access a:hover {
+  background: #fff;
+}
+.footer-access .footer-login {
+  background: var(--verde, #21c45b);
+  color: #03152e;
+}
+.footer-access .footer-login:hover {
+  background: #5be17f;
+}
+.footer-access a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .footer-links {
   display: flex;
@@ -51,6 +83,7 @@
 }
 .footer-column h2 {
   margin: 4px 0 6px;
+  color: var(--site-footer-heading-color, inherit);
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;

@@ -43,7 +43,7 @@ export const routes: Routes = [
   { path: 'videos-explicativos', component: VideosExplicativosComponent, canActivate: [accesoGuard], title: 'AgroCampo | Videos explicativos' },
   { path: 'perfil', component: PerfilComponent, canActivate: [accesoGuard], title: 'AgroCampo | Perfil' },
   { path: 'ayuda-soporte', component: AyudaSoporteComponent, canActivate: [accesoGuard], title: 'AgroCampo | Ayuda y soporte' },
-  { path: 'mas-informacion', component: MasInformacionComponent, canActivate: [accesoGuard], title: 'AgroCampo | Más información' },
+  { path: 'mas-informacion', component: MasInformacionComponent, title: 'AgroCampo | Más información' },
   { path: 'login', component: LoginComponent, title: 'AgroCampo | Iniciar sesión' },
   { path: 'register', component: RegisterComponent, title: 'AgroCampo | Registro' },
   { path: 'recuperacion-contrasena', component: RecuperacionContrasenaComponent, title: 'AgroCampo | Recuperar contraseña' },

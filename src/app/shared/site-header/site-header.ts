@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AutenticacionService, RolUsuario } from '../../services/autenticacion';
 
@@ -16,6 +16,7 @@ interface NavigationItem {
   styleUrl: './site-header.css',
 })
 export class SiteHeaderComponent {
+  readonly mostrarAcceso = input(false);
   protected readonly autenticacion = inject(AutenticacionService);
   private readonly router = inject(Router);
   protected readonly navigation: NavigationItem[] = [
