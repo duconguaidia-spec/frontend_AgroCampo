@@ -11,6 +11,7 @@ import {
 } from '@angular/forms';
 import { AutenticacionService, RolUsuario } from '../../services/autenticacion';
 import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout';
+import { documentosLegales } from '../../shared/documentos-legales';
 
 @Component({
   selector: 'app-register',
@@ -21,6 +22,7 @@ import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout'
 
 export class RegisterComponent {
   private readonly cambios = inject(ChangeDetectorRef);
+  protected readonly documentos = documentosLegales;
   registerForm: FormGroup;
   cargando = false;
   errorServidor: string | null = null;
@@ -44,7 +46,9 @@ export class RegisterComponent {
         Validators.minLength(8),
         Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*]).+$')
       ]],
-      confirmarPassword: ['', [Validators.required]]
+      confirmarPassword: ['', [Validators.required]],
+      aceptaTerminos: [false, Validators.requiredTrue],
+      autorizaDatos: [false, Validators.requiredTrue],
     },{
       validators: this.passwordIguales
     });
@@ -108,6 +112,12 @@ export class RegisterComponent {
       correo: datos.correo?.trim() ?? '',
       contrasena: datos.password ?? '',
       rol,
+      aceptaciones: {
+        terminos: datos.aceptaTerminos,
+        privacidad: datos.autorizaDatos,
+        version_terminos: this.documentos.terminos.version,
+        version_privacidad: this.documentos.privacidad.version,
+      },
     }).subscribe({
       next: () => { this.cargando = false; void this.router.navigate(['/login']); },
       error: (error) => {

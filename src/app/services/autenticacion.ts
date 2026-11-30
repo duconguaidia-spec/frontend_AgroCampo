@@ -4,7 +4,20 @@ import { Observable, catchError, map, of, tap, timeout } from 'rxjs';
 
 export type RolUsuario = 'administrador' | 'veterinario' | 'usuario';
 export interface UsuarioSesion { id: number; nombre: string; apellido: string; correo: string; rol: RolUsuario; }
-export interface UsuarioRegistrado { nombre: string; apellido: string; correo: string; telefono: string; contrasena: string; rol: RolUsuario; }
+export interface UsuarioRegistrado {
+  nombre: string;
+  apellido: string;
+  correo: string;
+  telefono: string;
+  contrasena: string;
+  rol: RolUsuario;
+  aceptaciones: {
+    terminos: boolean;
+    privacidad: boolean;
+    version_terminos: string;
+    version_privacidad: string;
+  };
+}
 export interface PerfilCuenta extends UsuarioSesion { telefono: string; ubicacion: string; foto: string; intereses: string[]; }
 
 const CUENTA = '/api/v1/cuenta';

@@ -118,13 +118,13 @@
 .mi-footer {
   flex-shrink: 0; /* no se comprime, mantiene su altura fija al fondo */
   width: 100%;
-  background: #039d2e;
+  background: #146432;
   text-align: center;
   padding: 10px 12px;
 }
 
 .mi-footer p {
-  margin: 0;
+  margin: 4px 0 0;
   color: white;
   font-size: 11px;
   font-weight: 700;
