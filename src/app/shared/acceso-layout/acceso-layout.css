@@ -8,7 +8,7 @@
   --acceso-borde: #05350d;
   --acceso-borde-tarjeta: #85986d;
   --acceso-error: #ffc4b8;
-  --acceso-ancho: 490px;
+  --acceso-ancho: 450px;
   color-scheme: dark;
   display: flex;
   flex-direction: column;
@@ -21,14 +21,14 @@
 }
 
 :host(.registro) {
-  --acceso-ancho: 610px;
+  --acceso-ancho: 560px;
 }
 
 .access-main {
   display: grid;
   flex: 1;
   place-items: center;
-  padding: clamp(14px, 4vw, 34px);
+  padding: clamp(12px, 3dvh, 26px) clamp(14px, 4vw, 32px);
 }
 
 .access-card {
@@ -40,25 +40,24 @@
 }
 
 .access-landscape {
-  height: clamp(108px, 20vw, 148px);
+  height: clamp(88px, min(16dvh, 26vw), 128px);
   border-bottom: 2px solid #c3a36c;
   border-radius: 25px 25px 0 0;
   background:
-    linear-gradient(180deg, transparent 45%, rgb(28 51 31 / 26%)),
+    var(--acceso-filtro, linear-gradient(180deg, transparent 100%, rgba(13, 20, 14, 0.26))),
     url('../../../assets/images/ganado-acceso.jpg') center 72% / cover,
-    #36523b;
+    #121212;
 }
 
 .access-content {
-  padding: 0 clamp(18px, 3.2vw, 32px) clamp(18px, 3.2vw, 32px);
+  padding: 0 clamp(16px, 3.2vw, 28px) 20px;
 }
 
 .access-header {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 5px;
-  margin: -29px 0 14px;
+  margin: -38px 0 8px;
 }
 
 .access-brand {
@@ -66,12 +65,12 @@
   justify-items: center;
   gap: 3px;
   color: var(--acceso-texto);
-  font: 700 1.25rem Georgia, 'Times New Roman', serif;
+  font: 700 1.25rem / 1.15 Georgia, 'Times New Roman', serif;
   text-decoration: none;
 }
 
 .access-brand img {
-  width: 60px;
+  width: 74px;
   aspect-ratio: 1;
   padding: 4px;
   border: 1px solid var(--acceso-borde-tarjeta);
@@ -81,16 +80,9 @@
   object-fit: contain;
 }
 
-.access-back {
-  color: var(--acceso-texto);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
 .access-card h1 {
-  margin: 0 0 15px;
-  font: 700 clamp(1.65rem, 3.7vw, 2.25rem) / 1.1 Georgia, 'Times New Roman', serif;
+  margin: 0 0 12px;
+  font: 700 clamp(1.6rem, 3.7vw, 2rem) / 1.1 Georgia, 'Times New Roman', serif;
   text-align: center;
 }
 
@@ -99,4 +91,60 @@
   color: #b9dfad;
   font-size: 0.75rem;
   text-align: center;
+}
+
+@media (min-width: 521px) and (max-height: 720px) {
+  .access-main {
+    padding-block: 8px;
+  }
+
+  .access-landscape {
+    height: clamp(64px, 12dvh, 88px);
+  }
+
+  .access-content {
+    padding-bottom: 14px;
+  }
+
+  .access-card h1 {
+    margin-bottom: 8px;
+    font-size: 1.65rem;
+  }
+
+  .access-footer {
+    padding-block: 5px 8px;
+  }
+}
+
+@media (min-width: 680px) and (max-height: 620px) {
+  :host(.registro) {
+    --acceso-ancho: 720px;
+    --acceso-filtro: linear-gradient(rgb(13 33 26 / 35%), rgb(13 33 26 / 78%));
+  }
+
+  :host(.registro) .access-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 25% minmax(0, 1fr);
+  }
+
+  :host(.registro) .access-landscape {
+    height: auto;
+    border: 0;
+    border-right: 2px solid #c3a36c;
+    border-radius: 25px 0 0 25px;
+    background-position: center;
+  }
+
+  :host(.registro) .access-header {
+    position: absolute;
+    inset: 0 auto 0 0;
+    align-content: center;
+    width: 25%;
+    margin: 0;
+  }
+
+  :host(.registro) .access-content {
+    padding-top: 16px;
+  }
 }

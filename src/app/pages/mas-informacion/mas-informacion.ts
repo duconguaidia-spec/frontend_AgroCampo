@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { AutenticacionService } from '../../services/autenticacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 
@@ -19,6 +21,7 @@ interface Modulo {
   styleUrl: './mas-informacion.css',
 })
 export class MasInformacionComponent {
+  protected readonly autenticacion = inject(AutenticacionService);
   protected readonly modulos: Modulo[] = [
     
     {
@@ -59,4 +62,10 @@ export class MasInformacionComponent {
       ruta: '/ayuda-soporte',
     },
   ];
+
+  constructor() {
+    if (!this.autenticacion.autenticado()) {
+      this.autenticacion.verificarSesion().pipe(takeUntilDestroyed()).subscribe();
+    }
+  }
 }
