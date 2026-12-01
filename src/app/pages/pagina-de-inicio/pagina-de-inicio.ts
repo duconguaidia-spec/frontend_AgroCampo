@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { EnlacesLegalesComponent } from '../../shared/enlaces-legales';
 @Component({
   selector: 'app-pagina-de-inicio',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, EnlacesLegalesComponent],
   templateUrl: './pagina-de-inicio.html',
   styleUrl: './pagina-de-inicio.css',
 })

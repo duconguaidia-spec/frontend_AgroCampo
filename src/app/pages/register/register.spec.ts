@@ -1,33 +1,83 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { filter, firstValueFrom } from 'rxjs';
+import { routes } from '../../app.routes';
+import { documentosLegales } from '../../shared/documentos-legales';
 import { RegisterComponent } from './register';
 
-describe('RegisterComponent', () => {
-  let fixture: ComponentFixture<RegisterComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RegisterComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(RegisterComponent);
-    await fixture.whenStable();
+describe('Documentos y aceptaciones del registro', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
   });
 
-  it('muestra la ayuda del tipo de usuario y el enlace para iniciar sesión', async () => {
-    const vista: HTMLElement = fixture.nativeElement;
-    expect(vista.querySelector('h1')?.textContent).toBe('Regístrate');
-    expect(vista.querySelector('.access-switch a')?.getAttribute('href')).toBe('/login');
-    expect(vista.querySelector('.account-description')).toBeNull();
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-    const tipoUsuario = vista.querySelector<HTMLSelectElement>('#tipoUsuario')!;
-    tipoUsuario.value = 'Veterinario Registrado';
-    tipoUsuario.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-    expect(vista.querySelector('.account-description')?.textContent).toContain('publicar contenido');
+  it('permite consultar las tres páginas desde el pie de la portada sin una sesión', async () => {
+    const harness = await RouterTestingHarness.create('/pagina-de-inicio');
+    const enlaces = [...harness.routeNativeElement!.querySelectorAll('footer app-enlaces-legales a')];
+    expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual(
+      Object.values(documentosLegales).map((documento) => '/' + documento.ruta),
+    );
+
+    for (const documento of Object.values(documentosLegales)) {
+      await harness.navigateByUrl('/' + documento.ruta);
+      expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe(documento.titulo);
+    }
+  });
+
+  it('requiere ambas casillas y envía las versiones de los documentos aceptados', async () => {
+    const harness = await RouterTestingHarness.create();
+    const registro = await harness.navigateByUrl('/register', RegisterComponent);
+    const vista = harness.routeNativeElement!;
+    const http = TestBed.inject(HttpTestingController);
+    const boton = vista.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const terminos = vista.querySelector<HTMLInputElement>('#acepta-terminos')!;
+    const privacidad = vista.querySelector<HTMLInputElement>('#autoriza-datos')!;
+    const enlaces = [...vista.querySelectorAll('.register-consents a')];
+    expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
+      '/terminos-y-condiciones', '/politica-de-privacidad',
+    ]);
+    expect(enlaces.every((enlace) => enlace.getAttribute('target') === '_blank')).toBe(true);
+
+    registro.registerForm.patchValue({
+      nombre: 'Cuenta',
+      apellido: 'Prueba',
+      tipoUsuario: 'Usuario General',
+      correo: 'prueba@example.invalid',
+      password: 'Clave#123',
+      confirmarPassword: 'Clave#123',
+    });
+    harness.detectChanges();
+    expect(terminos.checked).toBe(false);
+    expect(privacidad.checked).toBe(false);
+    expect(boton.disabled).toBe(true);
+
+    terminos.click();
+    harness.detectChanges();
+    expect(boton.disabled).toBe(true);
+    registro.registroUsuario();
+    http.expectNone('/api/v1/cuenta/registro');
+
+    privacidad.click();
+    harness.detectChanges();
+    expect(boton.disabled).toBe(false);
+    const router = TestBed.inject(Router);
+    const navegacion = firstValueFrom(router.events.pipe(filter((evento) => evento instanceof NavigationEnd)));
+    boton.click();
+    const solicitud = http.expectOne({ method: 'POST', url: '/api/v1/cuenta/registro' });
+    expect(solicitud.request.body.aceptaciones).toEqual({
+      terminos: true,
+      privacidad: true,
+      version_terminos: documentosLegales.terminos.version,
+      version_privacidad: documentosLegales.privacidad.version,
+    });
+    solicitud.flush({ data: { id: 1 } }, { status: 201, statusText: 'Created' });
+    await navegacion;
+    expect(router.url).toBe('/login');
   });
 });

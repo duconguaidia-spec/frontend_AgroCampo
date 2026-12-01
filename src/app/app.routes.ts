@@ -19,6 +19,7 @@ import { RecuperacionContrasenaComponent } from './pages/recuperacion-contrasena
 import { RestablecerContrasenaComponent } from './pages/restablecer-contrasena/restablecer-contrasena';
 import { accesoGuard, rolGuard } from './guards/acceso.guard';
 import { ReportesDeActividad } from './pages/reportes-de-actividad/reportes-de-actividad';
+import { documentosLegales } from './shared/documentos-legales';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'pagina-de-inicio', pathMatch: 'full' },
@@ -46,6 +47,12 @@ export const routes: Routes = [
   { path: 'mas-informacion', component: MasInformacionComponent, title: 'AgroCampo | Más información' },
   { path: 'login', component: LoginComponent, title: 'AgroCampo | Iniciar sesión' },
   { path: 'register', component: RegisterComponent, title: 'AgroCampo | Registro' },
+  ...Object.values(documentosLegales).map((documento) => ({
+    path: documento.ruta,
+    title: `AgroCampo | ${documento.titulo}`,
+    data: { documento },
+    loadComponent: () => import('./pages/documento-legal/documento-legal').then((modulo) => modulo.DocumentoLegalComponent),
+  })),
   { path: 'recuperacion-contrasena', component: RecuperacionContrasenaComponent, title: 'AgroCampo | Recuperar contraseña' },
   { path: 'restablecer-contrasena/:token', component: RestablecerContrasenaComponent, title: 'AgroCampo | Restablecer contraseña' },
   { path: '**', redirectTo: 'pagina-de-inicio' },

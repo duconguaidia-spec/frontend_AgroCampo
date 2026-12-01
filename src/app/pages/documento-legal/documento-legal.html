@@ -1,0 +1,85 @@
+<header class="legal-header">
+  <a routerLink="/pagina-de-inicio" class="legal-brand" aria-label="AgroCampo, página de inicio">
+    <img src="assets/images/logo_agrocampo.png" alt="" width="48" height="48" />
+    <span>AgroCampo</span>
+  </a>
+  <a routerLink="/mas-informacion">Más información</a>
+</header>
+
+<main>
+  <article aria-labelledby="documento-titulo">
+    <h1 id="documento-titulo">{{ documento.titulo }}</h1>
+    <p class="version">Versión {{ documento.version }}</p>
+
+    @switch (documento.tipo) {
+      @case ('terminos') {
+        <h2>Uso de AgroCampo</h2>
+        <p>AgroCampo permite consultar información del sector agropecuario, explorar un directorio veterinario y participar en espacios de contenido y discusión. Algunas funciones requieren una cuenta y dependen de los permisos que tenga cada perfil.</p>
+
+        <h2>Cuenta y participación</h2>
+        <ul>
+          <li>Proporciona información exacta al registrarte y mantén seguros tus datos de acceso.</li>
+          <li>Publica contenido propio o que tengas permiso para compartir. Respeta a las demás personas y protege sus datos personales.</li>
+          <li>Evita suplantaciones, acoso, spam y publicaciones que infrinjan derechos de terceros.</li>
+        </ul>
+        <p>AgroCampo puede revisar o retirar publicaciones y restringir cuentas cuando se incumplan estas reglas. Puedes reportar incidencias mediante el módulo de soporte.</p>
+
+        <h2>Información y sitios externos</h2>
+        <p>Las estadísticas, publicaciones y fichas del directorio tienen fines informativos. Verifica los datos relevantes antes de tomar decisiones y consulta a un profesional para obtener asesoría técnica o veterinaria. Los enlaces externos están sujetos a las condiciones de sus respectivos sitios.</p>
+
+        <h2>Datos personales</h2>
+        <p>Consulta cómo se usan tus datos y cómo ejercer tus derechos en la <a [routerLink]="['/', documentos.privacidad.ruta]">Política de tratamiento de datos personales</a>.</p>
+      }
+
+      @case ('privacidad') {
+        <h2>Responsable y contacto</h2>
+        <p>El responsable del tratamiento de datos personales es Angel, con domicilio en Yopal, Casanare, Colombia.</p>
+        <ul>
+          <li>Dirección de contacto en la calle 12 2C 10.</li>
+          <li>Correo para consultas y reclamos <a href="mailto:duconguaidia@gmail.com">duconguaidia&#64;gmail.com</a>.</li>
+          <li>Teléfono <a href="tel:+573238019290">323 801 9290</a>.</li>
+        </ul>
+
+        <h2>Datos y finalidades</h2>
+        <ul>
+          <li>Usamos el nombre, apellido, correo, tipo de usuario y teléfono opcional para crear y administrar la cuenta, gestionar el acceso y atender solicitudes relacionadas con el servicio.</li>
+          <li>Guardamos la contraseña en forma de hash y usamos el correo para verificar el acceso cuando solicitas recuperar tu contraseña.</li>
+          <li>Conservamos el ID de tu cuenta, las versiones de los documentos y la fecha de aceptación como constancia de las decisiones que tomas al registrarte.</li>
+          <li>Usamos los datos opcionales que agregues al perfil, como foto, ubicación o intereses, para mostrar la información de perfil y habilitar sus funciones.</li>
+          <li>Usamos el contenido que compartas en el foro o en otros espacios de publicación autorizados para mostrarlo a quienes tengan acceso a esas secciones y gestionar reportes o incidencias.</li>
+        </ul>
+        <p>Los proveedores que procesen datos por cuenta de AgroCampo deben hacerlo según las finalidades del servicio y las instrucciones del responsable.</p>
+
+        <h2>Derechos y solicitudes</h2>
+        <p>Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización, conocer el uso que reciben y pedir su supresión o revocar la autorización cuando proceda. También puedes presentar una queja ante la Superintendencia de Industria y Comercio después de agotar el trámite de consulta o reclamo que corresponda.</p>
+        <p>Para enviar una solicitud, escribe al correo de contacto e indica el correo asociado a tu cuenta y lo que deseas consultar o corregir. Si se necesita verificar tu identidad, te informaremos cómo hacerlo por un canal adecuado.</p>
+
+        <h2>Conservación y vigencia</h2>
+        <p>Esta versión rige desde el 30 de noviembre de 2026. La base de datos se mantiene mientras AgroCampo preste sus servicios y durante el plazo necesario para atender las obligaciones aplicables. Los datos personales se conservan durante el tiempo necesario para las finalidades indicadas y las obligaciones que correspondan.</p>
+        <p><a href="https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981">Consulta la Ley 1581 de 2012</a>.</p>
+      }
+
+      @case ('cookies') {
+        <h2>Cookie de sesión</h2>
+        <p>Al iniciar sesión, AgroCampo guarda la cookie necesaria <code>agrocampo_sesion</code>. Su función es identificar tu sesión para que puedas acceder a las secciones protegidas.</p>
+        <dl>
+          <dt>Duración</dt>
+          <dd>Hasta 8 horas. Al cerrar sesión, AgroCampo solicita al navegador que elimine la cookie.</dd>
+          <dt>Quién la establece</dt>
+          <dd>AgroCampo, a través de su servicio de autenticación.</dd>
+        </dl>
+
+        <h2>Control desde tu navegador</h2>
+        <p>Puedes borrar o bloquear la cookie desde tu navegador. Si la bloqueas, AgroCampo tendrá dificultades para mantener tu sesión. Las páginas públicas siguen disponibles.</p>
+
+        <h2>Cookies opcionales y terceros</h2>
+        <p>El portal no configura cookies opcionales de analítica ni publicidad. Al abrir enlaces externos, el sitio de destino puede aplicar su propia política de cookies.</p>
+        <p>Para saber cómo tratamos los datos de tu cuenta, consulta la <a [routerLink]="['/', documentos.privacidad.ruta]">Política de tratamiento de datos personales</a>.</p>
+      }
+    }
+  </article>
+</main>
+
+<footer class="legal-footer">
+  <app-enlaces-legales />
+</footer>

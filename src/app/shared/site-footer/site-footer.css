@@ -92,6 +92,10 @@
   color: rgb(255 255 255 / 85%);
   font-size: 0.82rem;
 }
+.footer-legal {
+  padding: 10px 16px;
+  border-top: 1px solid rgb(255 255 255 / 16%);
+}
 .copyright {
   margin: 0;
   padding: 12px;

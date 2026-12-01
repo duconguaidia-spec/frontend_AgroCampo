@@ -133,6 +133,25 @@
       </div>
     </div>
 
+    <div class="register-consents">
+      <div class="register-consent">
+        <input id="acepta-terminos" type="checkbox" formControlName="aceptaTerminos" aria-required="true" />
+        <div>
+          <label for="acepta-terminos">Acepto los términos y condiciones.</label>
+          <a [routerLink]="['/', documentos.terminos.ruta]" target="_blank" rel="noopener"
+            aria-label="Leer términos y condiciones en otra pestaña">Leer términos</a>
+        </div>
+      </div>
+      <div class="register-consent">
+        <input id="autoriza-datos" type="checkbox" formControlName="autorizaDatos" aria-required="true" />
+        <div>
+          <label for="autoriza-datos">Autorizo el tratamiento de mis datos personales según la política.</label>
+          <a [routerLink]="['/', documentos.privacidad.ruta]" target="_blank" rel="noopener"
+            aria-label="Leer la política de tratamiento de datos personales en otra pestaña">Leer política</a>
+        </div>
+      </div>
+    </div>
+
     @if (errorServidor) {
       <p class="error-message" role="alert">{{ errorServidor }}</p>
     }
