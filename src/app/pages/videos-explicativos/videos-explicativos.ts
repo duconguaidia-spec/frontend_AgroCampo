@@ -7,7 +7,15 @@ import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { AutenticacionService } from '../../services/autenticacion';
 import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
 
-interface VideoApi { id: number; categoria_id?: number; titulo: string; descripcion?: string; url_video: string; imagen_url?: string; activo: boolean; }
+interface VideoApi {
+  id: number;
+  categoria_id?: number;
+  titulo: string;
+  descripcion?: string;
+  url_video: string;
+  imagen_url?: string;
+  activo: boolean;
+}
 
 @Component({
   selector: 'app-videos-explicativos',
@@ -28,10 +36,15 @@ export class VideosExplicativosComponent implements OnInit {
   protected confirmacionVisible = false;
   protected nuevoVideo = { categoria: '', titulo: '', descripcion: '', enlace: '' };
 
-  get categorias(): string[] { return ['Todo', ...this.catalogo().map((item) => item.nombre)]; }
+  get categorias(): string[] {
+    return ['Todo', ...this.catalogo().map((item) => item.nombre)];
+  }
 
   ngOnInit(): void {
-    forkJoin({ categorias: this.api.listar<CategoriaApi>('categorias-contenido'), videos: this.api.listar<VideoApi>('videos') }).subscribe({
+    forkJoin({
+      categorias: this.api.listar<CategoriaApi>('categorias-contenido'),
+      videos: this.api.listar<VideoApi>('videos'),
+    }).subscribe({
       next: ({ categorias, videos }) => {
         this.catalogo.set(categorias.filter((item) => item.activo && item.tipo === 'video'));
         this.videos.set(videos.filter((item) => item.activo));
@@ -42,15 +55,29 @@ export class VideosExplicativosComponent implements OnInit {
 
   get videosFiltrados() {
     const termino = this.termino.trim().toLowerCase();
-    return this.videos().map((item) => ({
-      id: item.id, titulo: item.titulo, descripcion: item.descripcion ?? '', enlace: item.url_video,
-      imagen: item.imagen_url ?? '', categoria: this.catalogo().find((cat) => cat.id === item.categoria_id)?.nombre ?? 'Sin categoría',
-    })).filter((video) => (this.categoriaActiva === 'Todo' || video.categoria === this.categoriaActiva)
-      && `${video.titulo} ${video.descripcion} ${video.categoria}`.toLowerCase().includes(termino));
+    return this.videos()
+      .map((item) => ({
+        id: item.id,
+        titulo: item.titulo,
+        descripcion: item.descripcion ?? '',
+        enlace: item.url_video,
+        imagen: item.imagen_url ?? '',
+        categoria:
+          this.catalogo().find((cat) => cat.id === item.categoria_id)?.nombre ?? 'Sin categoría',
+      }))
+      .filter(
+        (video) =>
+          (this.categoriaActiva === 'Todo' || video.categoria === this.categoriaActiva) &&
+          `${video.titulo} ${video.descripcion} ${video.categoria}`.toLowerCase().includes(termino),
+      );
   }
 
-  seleccionarCategoria(categoria: string): void { this.categoriaActiva = categoria; }
-  actualizarBusqueda(event: Event): void { this.termino = (event.target as HTMLInputElement).value; }
+  seleccionarCategoria(categoria: string): void {
+    this.categoriaActiva = categoria;
+  }
+  actualizarBusqueda(event: Event): void {
+    this.termino = (event.target as HTMLInputElement).value;
+  }
 
   abrirFormulario(): void {
     this.errorApi.set('');
@@ -60,8 +87,15 @@ export class VideosExplicativosComponent implements OnInit {
 
   revisarVideo(): void {
     const { categoria, titulo, descripcion, enlace } = this.nuevoVideo;
-    if (!categoria || !titulo.trim() || !descripcion.trim() || !/^https?:\/\//i.test(enlace.trim())) {
-      this.errorApi.set('Selecciona una categoría y completa el título, la descripción y el enlace HTTP o HTTPS.');
+    if (
+      !categoria ||
+      !titulo.trim() ||
+      !descripcion.trim() ||
+      !/^https?:\/\//i.test(enlace.trim())
+    ) {
+      this.errorApi.set(
+        'Selecciona una categoría y completa el título, la descripción y el enlace HTTP o HTTPS.',
+      );
       return;
     }
     this.errorApi.set('');
@@ -74,10 +108,24 @@ export class VideosExplicativosComponent implements OnInit {
     const categoria = this.catalogo().find((item) => item.nombre === this.nuevoVideo.categoria);
     if (!categoria) return;
     this.guardando.set(true);
-    this.api.crear<VideoApi>('videos', { titulo: titulo.trim(), descripcion: descripcion.trim(), url_video: enlace.trim(), categoria_id: categoria.id })
-      .pipe(finalize(() => this.guardando.set(false))).subscribe({
-        next: (video) => { this.videos.update((items) => [video, ...items]); this.nuevoVideo = { categoria: '', titulo: '', descripcion: '', enlace: '' }; this.cancelarFormulario(); },
-        error: (error) => { this.confirmacionVisible = false; this.errorApi.set(mensajeApi(error, 'No fue posible publicar el video.')); },
+    this.api
+      .crear<VideoApi>('videos', {
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim(),
+        url_video: enlace.trim(),
+        categoria_id: categoria.id,
+      })
+      .pipe(finalize(() => this.guardando.set(false)))
+      .subscribe({
+        next: (video) => {
+          this.videos.update((items) => [video, ...items]);
+          this.nuevoVideo = { categoria: '', titulo: '', descripcion: '', enlace: '' };
+          this.cancelarFormulario();
+        },
+        error: (error) => {
+          this.confirmacionVisible = false;
+          this.errorApi.set(mensajeApi(error, 'No fue posible publicar el video.'));
+        },
       });
   }
 
