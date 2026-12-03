@@ -29,7 +29,6 @@ export class LoginComponent {
     this.loginForm = this.formBuilder.group({
       correo: ['', [Validators.required, Validators.email]],
       contrasena: ['', [Validators.required, Validators.minLength(6)]],
-      recordarme: [false],
     });
   }
 

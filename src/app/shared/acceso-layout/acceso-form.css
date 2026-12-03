@@ -96,6 +96,7 @@
 }
 
 .forgot-password,
+.cookie-note a,
 .access-switch a {
   color: var(--acceso-texto);
   font-weight: 600;
@@ -107,19 +108,10 @@
   padding-block: 6px;
 }
 
-.remember-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  font-size: 0.9rem;
-}
-
-.remember-option input {
-  width: 16px;
-  height: 16px;
+.cookie-note {
   margin: 0;
-  accent-color: var(--acceso-texto);
+  color: var(--acceso-texto-suave);
+  font-size: 0.9rem;
 }
 
 .register-consents {

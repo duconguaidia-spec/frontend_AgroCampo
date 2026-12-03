@@ -1,11 +1,13 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
 import { AutenticacionService } from '../../services/autenticacion';
+import { documentosLegales } from '../../shared/documentos-legales';
 
 interface TemaApi { id: number; titulo: string; descripcion: string; categoria_id: number; activo: boolean; vistas: number; urgente: boolean; autor_id: number; autor?: string; }
 interface RespuestaApi { tema_id: number; activo: boolean; }
@@ -13,12 +15,13 @@ type EdicionTema = Pick<TemaApi, 'titulo' | 'descripcion' | 'categoria_id'>;
 
 @Component({
   selector: 'app-foro',
-  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SiteHeaderComponent, SiteFooterComponent],
   templateUrl: './foro.html',
   styleUrl: './foro.css',
 })
 export class ForoComponent implements OnInit {
   private readonly api = inject(ModulosService);
+  protected readonly rutaTerminos = '/' + documentosLegales.terminos.ruta;
   protected readonly auth = inject(AutenticacionService);
   protected readonly catalogo = signal<CategoriaApi[]>([]);
   private readonly temas = signal<TemaApi[]>([]);

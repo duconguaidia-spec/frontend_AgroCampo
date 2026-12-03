@@ -108,6 +108,18 @@
   font-size: 0.7rem;
   font-weight: 900;
 }
+.forum-safety {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 12px 0;
+  font-size: 0.85rem;
+}
+.forum-safety a {
+  color: #164b70;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .composer-placeholder {
   flex: 1;
   border: 0;
