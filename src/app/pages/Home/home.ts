@@ -20,7 +20,6 @@ interface ResumenHome {
   Contadores: {
     Foros: number | null;
     Noticias: number | null;
-    Productores: number | null;
     Veterinarias: number | null;
   };
   Noticias: { Id: number; Titulo: string }[];
@@ -50,6 +49,7 @@ export class HomeComponent implements OnInit {
   private readonly modulos = inject(ModulosService);
   protected readonly resumen = signal<ResumenHome | null>(null);
   protected readonly subastasConPrecios = signal<number | null>(null);
+  protected readonly totalVideos = signal<number | null>(null);
 
   ngOnInit(): void {
     this.http.get<ResumenHome>('/api/v1/home').pipe(timeout(12000)).subscribe({
@@ -64,6 +64,10 @@ export class HomeComponent implements OnInit {
         this.subastasConPrecios.set(new Set(subastasConPrecios).size);
       },
       error: () => this.subastasConPrecios.set(null),
+    });
+    this.modulos.listarVideosActivos().subscribe({
+      next: (videos) => this.totalVideos.set(videos.length),
+      error: () => this.totalVideos.set(null),
     });
   }
 

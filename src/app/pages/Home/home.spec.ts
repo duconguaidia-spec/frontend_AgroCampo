@@ -19,7 +19,7 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/v1/home').flush({
-      Contadores: { Foros: 0, Noticias: 3, Productores: 1, Veterinarias: 2 },
+      Contadores: { Foros: 0, Noticias: 3, Veterinarias: 2 },
       Noticias: [],
     });
     http.expectOne('/api/v1/modulos/estadisticas-ganado').flush({
@@ -31,6 +31,13 @@ describe('HomeComponent', () => {
           { subasta_id: 3, categoria_id: 1, precio: 8100 },
         ],
       },
+    });
+    http.expectOne('/api/v1/modulos/videos').flush({
+      data: [
+        { id: 1, activo: true },
+        { id: 2, activo: true },
+        { id: 3, activo: false },
+      ],
     });
     http.verify();
     fixture.detectChanges();
@@ -53,7 +60,7 @@ describe('HomeComponent', () => {
     ])).toEqual([
       ['Foros', '/foro'],
       ['Noticias', '/noticias'],
-      ['Productores', '/mas-informacion'],
+      ['Videos educativos', '/videos-explicativos'],
       ['Veterinarias', '/veterinarias'],
       ['Ultimas Subastas', '/estadisticas'],
     ]);
@@ -61,6 +68,13 @@ describe('HomeComponent', () => {
 
   it('cuenta Subastas con precios una vez por subasta', () => {
     const indicador = (fixture.nativeElement as HTMLElement).querySelector('.hero-indicadores a[href="/estadisticas"] strong');
+    expect(indicador?.textContent).toBe('2');
+  });
+
+  it('cuenta solo los videos educativos activos', () => {
+    const indicador = (fixture.nativeElement as HTMLElement).querySelector(
+      '.hero-indicadores a[href="/videos-explicativos"] strong',
+    );
     expect(indicador?.textContent).toBe('2');
   });
 

@@ -67,14 +67,14 @@
           </div>
         </a>
 
-        <a class="indicador" routerLink="/mas-informacion">
+        <a class="indicador" routerLink="/videos-explicativos">
           <span class="indicador-icon azul" aria-hidden="true">
-            <app-icono nombre="productor" />
+            <app-icono nombre="reproducir" />
           </span>
 
           <div>
-            <strong>{{ resumen()?.Contadores?.Productores ?? '—' }}</strong>
-            <span>Productores</span>
+            <strong>{{ totalVideos() ?? '—' }}</strong>
+            <span>Videos educativos</span>
           </div>
         </a>
 

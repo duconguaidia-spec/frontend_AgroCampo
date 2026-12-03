@@ -14,10 +14,6 @@ const figuras = {
     trazo: 'M20 20H5a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v13a2 2 0 0 0 4 0v-7a1 1 0 0 0-1-1h-3',
     detalle: 'M7 8h7m-7 4h7m-7 4h4',
   },
-  productor: {
-    trazo: 'm8 8 1.5-4h5L16 8M8.5 11v.5a3.5 3.5 0 0 0 7 0V11M5 21v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1',
-    detalle: 'M5 8h14m-9 8v3m4-3v3',
-  },
   veterinaria: {
     trazo: 'M5 3v2m6-2v2M5 4H3v5a5 5 0 0 0 10 0V4h-2m-3 10v2a5 5 0 0 0 10 0v-2',
     detalle: 'M20.5 11.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
