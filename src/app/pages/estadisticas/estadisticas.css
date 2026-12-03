@@ -68,12 +68,12 @@
 }
 .estadisticas-page:has(.update-card) .metrics { margin-top: 26px; }
 .update-card h2 { margin: 8px 0; font-family: Georgia, serif; font-size: 1.7rem; }
-.update-card > div > p:last-child { color: #66758a; }
-.update-card form { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
-.update-card label { display: grid; gap: 6px; color: #526174; font-size: .76rem; font-weight: 700; }
-.update-card input, .update-card select { min-height: 43px; border: 1px solid #dfe8e3; border-radius: 9px; padding: 0 10px; color: #14213d; background: #f9fbfa; }
+.update-card > div:first-child > p:last-child { color: #66758a; }
+.update-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .update-card button { min-height: 43px; border: 0; border-radius: 9px; padding: 0 17px; color: #fff; background: #128c43; font-weight: 800; cursor: pointer; }
+.update-card button:disabled { opacity: .7; cursor: wait; }
 .update-message { margin: 0; padding: 10px 12px; border-radius: 9px; color: #128c43; background: #e6f7eb; }
+.update-message:empty { display: none; }
 .metrics article {
   padding: 25px;
 }
@@ -151,6 +151,13 @@
   height: 10px;
   border-radius: 50%;
 }
+.fuente-precios {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+.fuente-precios a {
+  color: #246242;
+}
 .chart-scroll {
   overflow-x: auto;
 }
@@ -171,8 +178,9 @@
 }
 .groups {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 25px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 20px;
   align-items: stretch;
   border-left: 1px solid #e6ece8;
   background: repeating-linear-gradient(
@@ -199,10 +207,15 @@
 .bar-wrap {
   display: flex;
   height: 100%;
-  align-items: end;
+  align-items: center;
   flex-direction: column;
   justify-content: end;
   gap: 6px;
+}
+.sin-dato {
+  width: 28px;
+  font-size: 0.65rem;
+  color: #526173;
 }
 .bar {
   width: 28px;
@@ -259,7 +272,6 @@
     align-items: flex-start;
     flex-direction: column;
   }
-  .update-card form { grid-template-columns: repeat(2, 1fr); }
   .page-hero {
     padding-bottom: 110px;
   }
@@ -273,4 +285,3 @@
     margin-bottom: 60px;
   }
 }
-@media (max-width: 560px) { .update-card form { grid-template-columns: 1fr; } }

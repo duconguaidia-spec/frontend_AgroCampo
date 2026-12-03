@@ -29,8 +29,19 @@
       <div class="directory-layout">
         <section class="map-panel" aria-label="Mapa de veterinarias">
           <div #mapaGoogle class="google-map"></div>
-          @if (!mapaActivo) {
-          <div class="map-fallback"><strong>Mapa de Google Maps</strong><span>Configura la clave de Google Maps para cargar el mapa interactivo.</span><button type="button" (click)="abrirEnGoogleMaps()">Abrir en Google Maps</button></div>
+          @if (!mapaActivo()) {
+            <div class="map-fallback">
+              <strong>Mapa de veterinarias</strong>
+              @if (mapaDisponible) {
+                <span>Si cargas el mapa, tu navegador se conectará con Google, que puede usar cookies.</span>
+                <a routerLink="/politica-de-cookies">Política de cookies</a>
+                <button type="button" [disabled]="cargandoMapa()" (click)="inicializarMapa()">
+                  {{ cargandoMapa() ? 'Cargando mapa…' : 'Cargar mapa de Google' }}
+                </button>
+                @if (errorMapa()) { <span role="alert">{{ errorMapa() }}</span> }
+              }
+              <button type="button" (click)="abrirEnGoogleMaps()">Abrir en Google Maps</button>
+            </div>
           }
           <span class="map-title">Mapa interactivo</span><span class="map-copy">Yopal y municipios cercanos</span>
         </section>
@@ -39,13 +50,16 @@
             <div>
               <h2>Veterinarias registradas</h2><span>{{ resultados.length }} resultados cercanos</span>
             </div>@if (autenticacion.puedeGestionarVeterinarias()) { <a class="registrar" routerLink="/veterinarias/registrar">
-              Registar veterinaria
+              Registrar veterinaria
             </a> }
-          </div>@for (veterinaria of resultados; track veterinaria.nombre) { <article class="vet-card"><span
+          </div>
+          @if (cargando) { <p role="status">Cargando veterinarias…</p> }
+          @if (errorCarga) { <p class="empty" role="alert">{{ errorCarga }}</p> }
+          @for (veterinaria of resultados; track veterinaria.id) { <article class="vet-card"><span
               class="vet-logo" [style.background]="veterinaria.color">✚</span>
             <div class="vet-info">
               <h3>{{ veterinaria.nombre }}</h3>
-              <p>⌖ {{ veterinaria.ciudad }} · {{ veterinaria.distancia }}</p>
+              <p>⌖ {{ veterinaria.ciudad }}</p>
               <div>
                 @for (item of veterinaria.servicios; track item) {
                 <span>{{ item }}</span> }

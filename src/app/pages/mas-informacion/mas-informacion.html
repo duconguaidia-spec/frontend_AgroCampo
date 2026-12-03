@@ -1,6 +1,6 @@
 <div class="mas-info-container">
 
-  <app-site-header />
+  <app-site-header [mostrarAcceso]="!autenticacion.autenticado()" />
 
   <main>
 
@@ -453,6 +453,6 @@
 
   </main>
 
-  <app-site-footer />
+  <app-site-footer [mostrarAcceso]="!autenticacion.autenticado()" />
 
 </div>

@@ -108,6 +108,18 @@
   font-size: 0.7rem;
   font-weight: 900;
 }
+.forum-safety {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 12px 0;
+  font-size: 0.85rem;
+}
+.forum-safety a {
+  color: #164b70;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .composer-placeholder {
   flex: 1;
   border: 0;
@@ -311,6 +323,17 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.composer-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.composer-fila input {
+  flex: 1 1 15rem;
+  min-width: 0;
 }
 
 .composer-titulo {

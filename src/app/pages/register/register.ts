@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -10,15 +10,19 @@ import {
   ValidationErrors
 } from '@angular/forms';
 import { AutenticacionService, RolUsuario } from '../../services/autenticacion';
+import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout';
+import { documentosLegales } from '../../shared/documentos-legales';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent],
   templateUrl: './register.html',
-  styleUrl: './register.css',
+  styleUrl: '../../shared/acceso-layout/acceso-form.css',
 })
 
 export class RegisterComponent {
+  private readonly cambios = inject(ChangeDetectorRef);
+  protected readonly documentos = documentosLegales;
   registerForm: FormGroup;
   cargando = false;
   errorServidor: string | null = null;
@@ -42,7 +46,9 @@ export class RegisterComponent {
         Validators.minLength(8),
         Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*]).+$')
       ]],
-      confirmarPassword: ['', [Validators.required]]
+      confirmarPassword: ['', [Validators.required]],
+      aceptaTerminos: [false, Validators.requiredTrue],
+      autorizaDatos: [false, Validators.requiredTrue],
     },{
       validators: this.passwordIguales
     });
@@ -87,6 +93,7 @@ export class RegisterComponent {
   }
 
   registroUsuario(): void {
+    if (this.cargando) return;
 
     // Validación: si el formulario es inválido, no se envía nada
     if (this.registerForm.invalid) {
@@ -96,20 +103,29 @@ export class RegisterComponent {
 
     const datos = this.registerForm.getRawValue();
     const rol: RolUsuario = datos.tipoUsuario === 'Veterinario Registrado' ? 'veterinario' : 'usuario';
-    const registrado = this.autenticacion.registrarUsuario({
-      nombre: `${datos.nombre?.trim()} ${datos.apellido?.trim()}`,
+    this.cargando = true;
+    this.errorServidor = null;
+    this.autenticacion.registrarUsuario({
+      nombre: datos.nombre?.trim() ?? '',
+      apellido: datos.apellido?.trim() ?? '',
+      telefono: datos.telefono ?? '',
       correo: datos.correo?.trim() ?? '',
       contrasena: datos.password ?? '',
       rol,
+      aceptaciones: {
+        terminos: datos.aceptaTerminos,
+        privacidad: datos.autorizaDatos,
+        version_terminos: this.documentos.terminos.version,
+        version_privacidad: this.documentos.privacidad.version,
+      },
+    }).subscribe({
+      next: () => { this.cargando = false; void this.router.navigate(['/login']); },
+      error: (error) => {
+        this.cargando = false;
+        this.errorServidor = error.error?.message || 'No se pudo registrar la cuenta.';
+        this.cambios.markForCheck();
+      },
     });
-
-    if (!registrado) {
-      this.errorServidor = 'Ya existe una cuenta registrada con este correo.';
-      return;
-    }
-
-    alert('Usuario registrado. Ahora puedes iniciar sesión.');
-    this.router.navigate(['/login']);
   }
   inicioSesion(): void{
     this.router.navigate(['/login']);
