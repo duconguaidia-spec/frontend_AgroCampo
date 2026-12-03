@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
@@ -20,17 +20,22 @@ declare global {
   templateUrl: './veterinarias.html',
   styleUrl: './veterinarias.css',
 })
-export class VeterinariasComponent implements OnInit, AfterViewInit, OnDestroy {
+export class VeterinariasComponent implements OnInit, OnDestroy {
   @ViewChild('mapaGoogle') private mapaGoogle?: ElementRef<HTMLDivElement>;
   protected busqueda = '';
   protected servicio = 'Todos los servicios';
   protected mensajeContacto = '';
-  protected mapaActivo = false;
-  protected mapaSinClave = false;
+  private readonly claveMapa = window.AGROCAMPO_GOOGLE_MAPS_API_KEY
+    || document.querySelector('meta[name="google-maps-api-key"]')?.getAttribute('content');
+  protected readonly mapaDisponible = Boolean(this.claveMapa || window.google?.maps);
+  protected readonly mapaActivo = signal(false);
+  protected readonly cargandoMapa = signal(false);
+  protected readonly errorMapa = signal('');
   protected cargando = true;
   protected errorCarga = '';
   private mapa?: any;
   private marcadores: any[] = [];
+  private destruido = false;
   protected readonly servicios = ['Todos los servicios', 'Consulta general', 'Vacunación', 'Laboratorio', 'Urgencias'];
   protected get veterinarias(): Veterinaria[] { return this.veterinariasService.veterinarias(); }
 
@@ -46,11 +51,8 @@ export class VeterinariasComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  ngAfterViewInit(): void {
-    void this.inicializarMapa();
-  }
-
   ngOnDestroy(): void {
+    this.destruido = true;
     this.marcadores.forEach((marcador) => marcador.setMap(null));
   }
 
@@ -67,10 +69,14 @@ export class VeterinariasComponent implements OnInit, AfterViewInit, OnDestroy {
     window.open('https://www.google.com/maps/search/?api=1&query=Veterinarias+Yopal+Casanare', '_blank', 'noopener,noreferrer');
   }
 
-  private async inicializarMapa(): Promise<void> {
+  protected async inicializarMapa(): Promise<void> {
+    if (!this.mapaDisponible || this.cargandoMapa() || this.mapaActivo()) return;
+
+    this.cargandoMapa.set(true);
+    this.errorMapa.set('');
     try {
       const google = await this.cargarGoogleMaps();
-      if (!google || !this.mapaGoogle) return;
+      if (this.destruido || !this.mapaGoogle) return;
 
       this.mapa = new google.maps.Map(this.mapaGoogle.nativeElement, {
         center: { lat: 5.3378, lng: -72.3959 },
@@ -79,10 +85,12 @@ export class VeterinariasComponent implements OnInit, AfterViewInit, OnDestroy {
         streetViewControl: false,
         fullscreenControl: true,
       });
-      this.mapaActivo = true;
+      this.mapaActivo.set(true);
       this.actualizarMarcadores();
     } catch {
-      this.mapaSinClave = true;
+      this.errorMapa.set('No se pudo cargar el mapa. Puedes intentarlo de nuevo o abrir Google Maps.');
+    } finally {
+      this.cargandoMapa.set(false);
     }
   }
 
@@ -101,19 +109,21 @@ export class VeterinariasComponent implements OnInit, AfterViewInit, OnDestroy {
     }).filter(Boolean);
   }
 
-  private cargarGoogleMaps(): Promise<any | null> {
+  private cargarGoogleMaps(): Promise<any> {
     if (window.google?.maps) return Promise.resolve(window.google);
-    const clave = window.AGROCAMPO_GOOGLE_MAPS_API_KEY || document.querySelector('meta[name="google-maps-api-key"]')?.getAttribute('content');
-    if (!clave) {
-      this.mapaSinClave = true;
-      return Promise.resolve(null);
-    }
+    const clave = this.claveMapa;
+    if (!clave) return Promise.reject(new Error('Google Maps no está disponible.'));
+
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(clave)}`;
       script.async = true;
-      script.onload = () => resolve(window.google);
-      script.onerror = () => reject(new Error('No fue posible cargar Google Maps.'));
+      const informarError = () => {
+        script.remove();
+        reject(new Error('No fue posible cargar Google Maps.'));
+      };
+      script.onload = () => window.google?.maps ? resolve(window.google) : informarError();
+      script.onerror = informarError;
       document.head.appendChild(script);
     });
   }
