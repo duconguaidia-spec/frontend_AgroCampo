@@ -20,12 +20,13 @@
           <ng-template #formularioTema>
             <form class="composer-form" (ngSubmit)="guardarPublicacion()">
               <div class="composer-fila">
-                <input type="text" class="composer-titulo" name="titulo" [(ngModel)]="nuevoTitulo"
-                  aria-label="Título" placeholder="Título de tu pregunta o experiencia" required />
-                <select class="composer-tipo" name="categoria" [(ngModel)]="nuevaCategoria" aria-label="Categoría" required>
+                <input type="text" class="composer-titulo" name="titulo" [(ngModel)]="nuevoTitulo" aria-label="Título"
+                  placeholder="Título de tu pregunta o experiencia" required />
+                <select class="composer-tipo" name="categoria" [(ngModel)]="nuevaCategoria" aria-label="Categoría"
+                  required>
                   <option [ngValue]="null" disabled>Selecciona una categoría</option>
                   @for (categoria of catalogo(); track categoria.id) {
-                    <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+                  <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
                   }
                 </select>
               </div>
@@ -33,26 +34,25 @@
                 placeholder="Describe tu pregunta o experiencia con más detalle" required></textarea>
               @if (errorFormulario()) { <p role="alert">{{ errorFormulario() }}</p> }
               <div class="composer-actions">
-                <button type="submit" [disabled]="guardando()">{{ temaEditando === null ? 'Publicar' : 'Guardar cambios' }}</button>
-                <button type="button" class="quiet" [disabled]="guardando()" (click)="cerrarFormulario()">Cancelar</button>
+                <button type="submit" [disabled]="guardando()">{{ temaEditando === null ? 'Publicar' : 'Guardar cambios'
+                  }}</button>
+                <button type="button" class="quiet" [disabled]="guardando()"
+                  (click)="cerrarFormulario()">Cancelar</button>
               </div>
             </form>
           </ng-template>
           <div class="composer">
             <span class="avatar">RC</span>
             @if (publicarAbierto) {
-              <ng-container [ngTemplateOutlet]="formularioTema" />
+            <ng-container [ngTemplateOutlet]="formularioTema" />
             } @else {
-              <button type="button" class="composer-placeholder" [disabled]="guardando()" (click)="abrirPublicacion()">¿Tienes una
-                pregunta o experiencia que compartir?</button>
-              <button type="button" class="publish-button" [disabled]="guardando()" (click)="abrirPublicacion()">Nueva
-                publicación</button>
+            <button type="button" class="composer-placeholder" [disabled]="guardando()"
+              (click)="abrirPublicacion()">¿Tienes una
+              pregunta o experiencia que compartir?</button>
+            <button type="button" class="publish-button" [disabled]="guardando()" (click)="abrirPublicacion()">Nueva
+              publicación</button>
             }
           </div>
-          <nav class="forum-safety" aria-label="Reglas y reportes del foro">
-            <a [routerLink]="rutaTerminos">Reglas de publicación</a>
-            <a routerLink="/ayuda-soporte">Reportar contenido</a>
-          </nav>
           @if (errorApi()) { <p role="alert">{{ errorApi() }}</p> }
           @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
           <div class="post-list">@for (post of publicacionesFiltradas; track post.id) { <article class="post">
@@ -60,32 +60,45 @@
                   class="urgent">▲ Urgente</span> }</div>
               <h2>{{ post.titulo }}</h2>
               @if (temaEditando === post.id && auth.puedeGestionarContenido()) {
-                <ng-container [ngTemplateOutlet]="formularioTema" />
+              <ng-container [ngTemplateOutlet]="formularioTema" />
               } @else {
-                <p>{{ post.resumen }}</p>
+              <p>{{ post.resumen }}</p>
               }
               <div class="post-bottom">
                 <div class="author"><span class="avatar">{{ post.autor.slice(0, 2).toUpperCase() }}</span>
                   <div><strong>{{ post.autor }}</strong><small>{{ post.rol }}</small></div>
                 </div>
-                <div class="post-actions"><span>◌ {{ post.respuestas }} respuestas</span><span>◉ {{ post.vistas | number
-                    }} vistas</span><button type="button" [disabled]="guardando()" (click)="alternarGuardado(post)">{{ post.guardado ? '✓
-                    Guardado' : '⌑ Guardar' }}</button>
+                <div class="post-actions">
+                  <span>◌ {{ post.respuestas }} respuestas</span>
+                  <span>◉ {{ post.vistas | number }} vistas</span>
+                  <button type="button" [disabled]="guardando()" [attr.aria-pressed]="post.guardado"
+                    (click)="alternarGuardado(post)">
+                    <span aria-hidden="true">{{ post.guardado ? '✓' : '⌑' }}</span>
+                    {{ post.guardado ? 'Guardado' : 'Guardar' }}
+                  </button>
                   @if (auth.puedeGestionarContenido() && temaEditando !== post.id) {
-                    <button type="button" [disabled]="guardando()" (click)="abrirEdicion(post.id)">Editar</button>
+                  <button type="button" [disabled]="guardando()" (click)="abrirEdicion(post.id)">Editar</button>
                   }
                 </div>
               </div>
             </article> } @empty { <div class="no-posts">No hay conversaciones en esta categoría todavía.</div> }</div>
         </section>
-        <aside class="sidebar"><label class="forum-search"><span>⌕</span><input type="search"
-              placeholder="Buscar en el foro…" [value]="busqueda" (input)="actualizarBusqueda($event)" /></label>
+        <aside class="sidebar">
+          <label class="forum-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" aria-label="Buscar en el foro" placeholder="Buscar en el foro…" [value]="busqueda"
+              (input)="actualizarBusqueda($event)" />
+          </label>
           <section class="weather">
             <h2>⛅ Pronóstico agrícola</h2>
             <p>Bogotá, Cundinamarca</p>
-            <div><span><b>HOY</b>⛅<small>20 °C</small></span><span><b>MAR</b>🌧<small>14
-                  °C</small></span><span><b>MIÉ</b>🌤<small>16 °C</small></span><span><b>JUE</b>⛅<small>15
-                  °C</small></span><span><b>VIE</b>☀<small>20 °C</small></span></div>
+            <div>
+              <span><b>HOY</b>⛅<small>20 °C</small></span>
+              <span><b>MAR</b>🌧️<small>14 °C</small></span>
+              <span><b>MIÉ</b>⛅<small>16 °C</small></span>
+              <span><b>JUE</b>⛅<small>15 °C</small></span>
+              <span><b>VIE</b>☀️<small>20 °C</small></span>
+            </div>
           </section>
           <section class="side-card">
             <h2>Expertos del mes</h2>
@@ -97,6 +110,11 @@
             <h2>Temas populares</h2><span>arroz</span><span>maíz</span><span>ganado
               bovino</span><span>fertilizantes</span><span>plagas</span><span>drones agrícolas</span>
           </section>
+          <nav class="side-card forum-safety" aria-labelledby="forum-safety-title">
+            <h2 id="forum-safety-title">Reglamento del foro</h2>
+            <a class="rules-link" [routerLink]="rutaTerminos">Reglas de publicación</a>
+            <a class="report-link" routerLink="/ayuda-soporte">Reportar contenido</a>
+          </nav>
         </aside>
       </div>
     </section>

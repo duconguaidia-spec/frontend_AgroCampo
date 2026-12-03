@@ -181,25 +181,30 @@
 }
 
 .card-icon-wrapper {
+  --tamano-icono: 24px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
   flex-shrink: 0;
 }
 
 .pin-icon {
-  background: #fde8e8;
+  --detalle-icono: #256fb5;
+  color: #16508d;
+  background: #eaf1fc;
 }
 
 .clock-icon {
+  --detalle-icono: #258856;
+  color: #15603e;
   background: #e6f6ec;
 }
 
 .phone-icon {
+  color: #16508d;
   background: #eaf1f7;
 }
 
@@ -377,7 +382,8 @@
 }
 
 .bravecto-circle-dog {
-  font-size: 1.8rem;
+  --tamano-icono: 28px;
+  color: #8a431f;
   background: #fff4ed;
   border-radius: 50%;
   width: 40px;
@@ -425,7 +431,7 @@
 }
 
 .nexgard-inner {
-  font-size: 1.7rem;
+  --tamano-icono: 28px;
   background: rgba(255, 255, 255, 0.15);
   border-radius: 50%;
   width: 42px;
@@ -436,7 +442,9 @@
 }
 
 .mock-default-box {
-  font-size: 2.5rem;
+  --tamano-icono: 42px;
+  --detalle-icono: #258856;
+  color: #16508d;
 }
 
 .product-caption {
@@ -486,8 +494,7 @@
 }
 
 .add-plus-symbol {
-  font-size: 2.2rem;
-  font-weight: 400;
+  --tamano-icono: 32px;
   color: #233e2b;
   line-height: 1;
 }
@@ -646,7 +653,9 @@
 }
 
 .modal-icon {
-  font-size: 3rem;
+  --tamano-icono: 48px;
+  --detalle-icono: #198652;
+  color: #155d3d;
 }
 
 .modal-card h3 {

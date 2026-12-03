@@ -14,10 +14,11 @@
     <section class="help-area shell">
       <div class="help-heading">
         <h2>Preguntas Frecuentes</h2>
-        <label class="search"
-          ><span>⌕</span
-          ><input
+        <label class="search">
+          <app-icono nombre="buscar" />
+          <input
             type="search"
+            aria-label="Buscar en preguntas frecuentes"
             placeholder="¿Qué estás buscando?"
             [value]="busqueda"
             (input)="buscar($event)"
@@ -45,7 +46,7 @@
             <span>{{ preguntaActiva.respuesta }}</span>
           </div>
           <button type="button" (click)="preguntaActiva = undefined" aria-label="Cerrar respuesta">
-            ×
+            <app-icono nombre="cerrar" />
           </button>
         </article>
       }

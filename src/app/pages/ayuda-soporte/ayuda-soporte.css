@@ -68,6 +68,11 @@
   outline: 0;
   background: transparent;
 }
+
+.search app-icono {
+  --tamano-icono: 19px;
+  color: #16508d;
+}
 .faq-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

@@ -1,6 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AutenticacionService, RolUsuario } from '../../services/autenticacion';
+import { IconoComponent } from '../icono';
 
 interface NavigationItem {
   label: string;
@@ -11,7 +12,7 @@ interface NavigationItem {
 @Component({
   selector: 'app-site-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, IconoComponent],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
 })

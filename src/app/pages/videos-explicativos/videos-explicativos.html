@@ -17,7 +17,7 @@
 
     @if (formularioVisible && autenticacion.puedeGestionarContenido()) {
     <section class="shell video-form-shell" aria-labelledby="nuevo-video">
-      <div class="form-heading"><div><p class="eyebrow">Contenido educativo</p><h2 id="nuevo-video">Nuevo video</h2></div><button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">×</button></div>
+      <div class="form-heading"><div><p class="eyebrow">Contenido educativo</p><h2 id="nuevo-video">Nuevo video</h2></div><button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario"><app-icono nombre="cerrar" /></button></div>
       <form class="video-form" (ngSubmit)="revisarVideo()">
         <label>Título<input [(ngModel)]="nuevoVideo.titulo" name="titulo" required /></label>
         <label>Categoría<select [(ngModel)]="nuevoVideo.categoria" name="categoria" required>@for (categoria of catalogo(); track categoria.id) { <option [value]="categoria.nombre">{{ categoria.nombre }}</option> }</select></label>
@@ -54,7 +54,7 @@
                 </div>
                 <a class="video-preview" [href]="video.enlace" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Ver ' + video.titulo">
                   @if (video.imagen) { <img [src]="video.imagen" alt="" class="video-thumbnail" /> }
-                  <span class="play" aria-hidden="true">▶</span>
+                  <span class="play"><app-icono nombre="reproducir" /></span>
                   <span class="watch-label">Ver video</span>
                 </a>
               </article>
@@ -65,8 +65,18 @@
         </section>
 
         <aside class="sidebar">
-          <label class="forum-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Buscar en el foro…" /></label>
-          <section class="weather"><h2>🌤️ Pronóstico agrícola</h2><p>Bogotá, Cundinamarca</p><div><span><b>HOY</b>🌤️<small>18 °C</small></span><span><b>MAR</b>🌧️<small>14 °C</small></span><span><b>MIÉ</b>⛅<small>16 °C</small></span><span><b>JUE</b>🌦️<small>15 °C</small></span><span><b>VIE</b>☀️<small>20 °C</small></span></div></section>
+          <label class="forum-search"><app-icono nombre="buscar" /><input type="search" placeholder="Buscar en el foro…" /></label>
+          <section class="weather">
+            <h2><app-icono nombre="sol-nube" /> Pronóstico agrícola</h2>
+            <p>Bogotá, Cundinamarca</p>
+            <div>
+              <span><b>HOY</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>18 °C</small></span>
+              <span><b>MAR</b><app-icono nombre="lluvia" role="img" aria-label="Lluvia" /><small>14 °C</small></span>
+              <span><b>MIÉ</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>16 °C</small></span>
+              <span><b>JUE</b><app-icono nombre="sol-lluvia" role="img" aria-label="Lluvia con sol" /><small>15 °C</small></span>
+              <span><b>VIE</b><app-icono nombre="sol" role="img" aria-label="Soleado" /><small>20 °C</small></span>
+            </div>
+          </section>
           <section class="side-card experts"><h2>Expertos del mes</h2><p><b>CR</b><span>Carlos Rodríguez<small>Agronomía · Tolima</small></span></p><p><b>SI</b><span>Sara Ibáñez<small>Veterinaria · Boyacá</small></span></p><p><b>RG</b><span>Ricardo Gómez<small>Fitosanidad · Valle</small></span></p><p><b>PM</b><span>Paola Morales<small>Suelos · Nariño</small></span></p></section>
           <section class="side-card topics"><h2>Temas populares</h2><span>arroz</span><span class="accent">maíz</span><span>aguacate</span><span>ganado bovino</span><span>café</span><span>fertilizantes</span><span class="accent">plagas</span><span>drones agrícolas</span></section>
         </aside>

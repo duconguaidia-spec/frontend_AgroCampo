@@ -14,7 +14,7 @@
     <section class="finder shell">
       <div class="filters">
         <label
-          >⌕
+          ><app-icono nombre="buscar" />
           <input
             type="search"
             placeholder="Buscar por nombre, ciudad o servicio…"
@@ -56,10 +56,10 @@
           @if (cargando) { <p role="status">Cargando veterinarias…</p> }
           @if (errorCarga) { <p class="empty" role="alert">{{ errorCarga }}</p> }
           @for (veterinaria of resultados; track veterinaria.id) { <article class="vet-card"><span
-              class="vet-logo" [style.background]="veterinaria.color">✚</span>
+              class="vet-logo" [style.background]="veterinaria.color"><app-icono nombre="veterinaria" /></span>
             <div class="vet-info">
               <h3>{{ veterinaria.nombre }}</h3>
-              <p>⌖ {{ veterinaria.ciudad }}</p>
+              <p><app-icono nombre="ubicacion" /> {{ veterinaria.ciudad }}</p>
               <div>
                 @for (item of veterinaria.servicios; track item) {
                 <span>{{ item }}</span> }

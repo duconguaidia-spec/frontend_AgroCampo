@@ -4,14 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
-import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
-
-interface VideoApi { id: number; categoria_id?: number; titulo: string; descripcion?: string; url_video: string; imagen_url?: string; activo: boolean; }
+import { CategoriaApi, ModulosService, VideoApi, mensajeApi } from '../../services/modulos';
 
 @Component({
   selector: 'app-videos-explicativos',
-  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './videos-explicativos.html',
   styleUrl: './videos-explicativos.css',
 })
@@ -31,10 +30,10 @@ export class VideosExplicativosComponent implements OnInit {
   get categorias(): string[] { return ['Todo', ...this.catalogo().map((item) => item.nombre)]; }
 
   ngOnInit(): void {
-    forkJoin({ categorias: this.api.listar<CategoriaApi>('categorias-contenido'), videos: this.api.listar<VideoApi>('videos') }).subscribe({
+    forkJoin({ categorias: this.api.listar<CategoriaApi>('categorias-contenido'), videos: this.api.listarVideosActivos() }).subscribe({
       next: ({ categorias, videos }) => {
         this.catalogo.set(categorias.filter((item) => item.activo && item.tipo === 'video'));
-        this.videos.set(videos.filter((item) => item.activo));
+        this.videos.set(videos);
       },
       error: (error) => this.errorApi.set(mensajeApi(error, 'No fue posible cargar los videos.')),
     });

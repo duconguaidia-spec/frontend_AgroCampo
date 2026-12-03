@@ -3,12 +3,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AutenticacionService } from '../../services/autenticacion';
 import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout';
+import { IconoComponent } from '../../shared/icono';
 
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent, IconoComponent],
   templateUrl: './login.html',
   styleUrl: '../../shared/acceso-layout/acceso-form.css',
 })
