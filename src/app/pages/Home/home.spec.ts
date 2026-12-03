@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -9,12 +11,57 @@ describe('HomeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/home').flush({
+      Contadores: { Foros: 0, Noticias: 3, Productores: 1, Veterinarias: 2 },
+      Noticias: [],
+    });
+    http.expectOne('/api/v1/modulos/estadisticas-ganado').flush({
+      data: {
+        cotizaciones: [
+          { subasta_id: 1, categoria_id: 1, precio: 7400 },
+          { subasta_id: 1, categoria_id: 2, precio: 7600 },
+          { subasta_id: 2, categoria_id: 1, precio: null },
+          { subasta_id: 3, categoria_id: 1, precio: 8100 },
+        ],
+      },
+    });
+    http.verify();
+    fixture.detectChanges();
+  });
+
+  it('muestra conteos separados de foros y noticias, incluido el cero', () => {
+    const indicadores = (fixture.nativeElement as HTMLElement).querySelectorAll('.hero-indicadores .indicador');
+    expect(indicadores).toHaveLength(5);
+    expect(indicadores[0].querySelector(':scope > div > span')?.textContent).toBe('Foros');
+    expect(indicadores[0].querySelector('strong')?.textContent).toBe('0');
+    expect(indicadores[1].querySelector(':scope > div > span')?.textContent).toBe('Noticias');
+    expect(indicadores[1].querySelector('strong')?.textContent).toBe('3');
+  });
+
+  it('enlaza todas las tarjetas de indicadores con sus secciones', () => {
+    const enlaces = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.hero-indicadores a');
+    expect(Array.from(enlaces, (enlace) => [
+      enlace.querySelector(':scope > div > span')?.textContent,
+      enlace.getAttribute('href'),
+    ])).toEqual([
+      ['Foros', '/foro'],
+      ['Noticias', '/noticias'],
+      ['Productores', '/mas-informacion'],
+      ['Veterinarias', '/veterinarias'],
+      ['Ultimas Subastas', '/estadisticas'],
+    ]);
+  });
+
+  it('cuenta Subastas con precios una vez por subasta', () => {
+    const indicador = (fixture.nativeElement as HTMLElement).querySelector('.hero-indicadores a[href="/estadisticas"] strong');
+    expect(indicador?.textContent).toBe('2');
   });
 
   it('debería crearse el componente', () => {

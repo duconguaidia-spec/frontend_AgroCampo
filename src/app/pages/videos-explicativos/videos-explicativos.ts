@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
 import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
 
@@ -11,7 +12,7 @@ interface VideoApi { id: number; categoria_id?: number; titulo: string; descripc
 
 @Component({
   selector: 'app-videos-explicativos',
-  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './videos-explicativos.html',
   styleUrl: './videos-explicativos.css',
 })

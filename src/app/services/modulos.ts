@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map, timeout } from 'rxjs';
 
 export interface CategoriaApi { id: number; nombre: string; tipo?: string; activo?: boolean; }
+export interface CotizacionGanado { subasta_id: number; categoria_id: number; precio: number | null; }
 export interface NoticiaApi {
   id: number; categoria_id: number; titulo: string; resumen: string; cuerpo?: string;
   fuente?: string; imagen_url?: string; publicada_en?: string; fecha_creacion?: string;

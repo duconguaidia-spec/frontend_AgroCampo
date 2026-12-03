@@ -42,7 +42,10 @@ describe('ForoComponent', () => {
   it('permite consultar el tema a un usuario común y oculta la edición', () => {
     iniciarSesion('usuario');
     expect(fixture.nativeElement.textContent).toContain('Tema original');
-    const enlaces = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.forum-safety a')];
+    const vista: HTMLElement = fixture.nativeElement;
+    const reglamento = vista.querySelector('.sidebar .topics + .forum-safety');
+    expect(reglamento?.querySelector('h2')?.textContent).toBe('Reglamento del foro');
+    const enlaces = [...reglamento!.querySelectorAll('a')];
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
       '/terminos-y-condiciones', '/ayuda-soporte',
     ]);

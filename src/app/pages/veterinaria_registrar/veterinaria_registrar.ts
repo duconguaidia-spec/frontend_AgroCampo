@@ -3,6 +3,7 @@ import { finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { IconoComponent } from '../../shared/icono';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { VeterinariasService } from '../../services/veterinarias';
@@ -23,6 +24,7 @@ interface ProductoServicio {
     FormsModule,
     SiteHeaderComponent,
     SiteFooterComponent,
+    IconoComponent,
   ],
   templateUrl: './veterinaria_registrar.html',
   styleUrl: './veterinaria_registrar.css',

@@ -11,11 +11,12 @@ import {
 } from '@angular/forms';
 import { AutenticacionService, RolUsuario } from '../../services/autenticacion';
 import { AccesoLayoutComponent } from '../../shared/acceso-layout/acceso-layout';
+import { IconoComponent } from '../../shared/icono';
 import { documentosLegales } from '../../shared/documentos-legales';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayoutComponent, IconoComponent],
   templateUrl: './register.html',
   styleUrl: '../../shared/acceso-layout/acceso-form.css',
 })

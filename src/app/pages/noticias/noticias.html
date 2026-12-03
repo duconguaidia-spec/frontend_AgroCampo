@@ -35,7 +35,7 @@
     <section class="news-form-shell shell" aria-labelledby="agregar-noticia">
       <div class="form-heading">
         <div><p class="section-eyebrow">Administración</p><h2 id="agregar-noticia">Agregar noticia</h2></div>
-        <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">×</button>
+        <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario"><app-icono nombre="cerrar" /></button>
       </div>
       <form class="news-form" (ngSubmit)="agregarNoticia()">
         <label>Título<input [(ngModel)]="nuevaNoticia.titulo" name="titulo" required /></label>
@@ -116,7 +116,7 @@
           <span
             class="search-icon"
             aria-hidden="true">
-            ⌕
+            <app-icono nombre="buscar" />
           </span>
 
           <input
@@ -203,7 +203,7 @@
 
                   <span class="read-more">
                     Leer noticia
-                    <strong>→</strong>
+                    <strong><app-icono nombre="avanzar" /></strong>
                   </span>
 
                 </div>
@@ -221,7 +221,7 @@
           <div class="empty-state">
 
             <div class="empty-icon">
-              🔎
+              <app-icono nombre="buscar" />
             </div>
 
             <strong>
@@ -317,9 +317,9 @@
         </div>
 
         <div class="cta-decoration">
-          <span>🌱</span>
-          <span>📊</span>
-          <span>🐄</span>
+          <span><app-icono nombre="brote" /></span>
+          <span><app-icono nombre="estadisticas" /></span>
+          <span><app-icono nombre="ganado" /></span>
         </div>
 
       </div>
