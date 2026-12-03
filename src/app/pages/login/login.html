@@ -30,10 +30,9 @@
 
     <a class="forgot-password" routerLink="/recuperacion-contrasena">¿Olvidaste tu contraseña?</a>
 
-    <label class="remember-option">
-      <input type="checkbox" formControlName="recordarme" />
-      <span>Recordarme</span>
-    </label>
+    <p class="cookie-note">AgroCampo usa una cookie necesaria para mantener tu sesión hasta por 8 horas.
+      <a routerLink="/politica-de-cookies">Política de cookies</a>
+    </p>
 
     <button class="submit-button" type="submit" [disabled]="ingresando()">
       {{ ingresando() ? 'Iniciando sesión…' : 'Iniciar sesión' }}

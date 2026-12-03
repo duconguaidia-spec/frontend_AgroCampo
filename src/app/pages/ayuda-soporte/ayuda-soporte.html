@@ -52,8 +52,8 @@
       <div class="incident">
         <div>
           <p>¿No encontraste la respuesta?</p>
-          <h3>Reporta una incidencia técnica</h3>
-          <span>Adjunta el detalle del error para que soporte pueda ayudarte.</span>
+          <h3>Reporta un problema técnico o contenido inapropiado</h3>
+          <span>Incluye el detalle del problema. Si reportas una publicación, indica su título o enlace y explica el motivo.</span>
         </div>
         <button type="button" (click)="reporteAbierto = !reporteAbierto">
           {{
@@ -68,7 +68,7 @@
         <form class="report-form" (submit)="$event.preventDefault(); enviarReporte()">
           <label
              >Describe el problema<textarea [(ngModel)]="descripcion" name="descripcion" required maxlength="10000"
-              placeholder="Ej.: No puedo completar la verificación en dos pasos."
+              placeholder="Identifica el contenido o describe el problema técnico."
             ></textarea></label
            ><button type="submit" [disabled]="enviando() || !descripcion.trim()">Enviar reporte</button>
         </form>

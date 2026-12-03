@@ -49,6 +49,10 @@
                 publicación</button>
             }
           </div>
+          <nav class="forum-safety" aria-label="Reglas y reportes del foro">
+            <a [routerLink]="rutaTerminos">Reglas de publicación</a>
+            <a routerLink="/ayuda-soporte">Reportar contenido</a>
+          </nav>
           @if (errorApi()) { <p role="alert">{{ errorApi() }}</p> }
           @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
           <div class="post-list">@for (post of publicacionesFiltradas; track post.id) { <article class="post">

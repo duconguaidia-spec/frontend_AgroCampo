@@ -96,6 +96,7 @@
 }
 
 .forgot-password,
+.cookie-note a,
 .access-switch a {
   color: var(--acceso-texto);
   font-weight: 600;
@@ -107,19 +108,38 @@
   padding-block: 6px;
 }
 
-.remember-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
+.cookie-note {
+  margin: 0;
+  color: var(--acceso-texto-suave);
   font-size: 0.9rem;
 }
 
-.remember-option input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
+.register-consents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.register-consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 8px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.register-consent input {
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
   accent-color: var(--acceso-texto);
+}
+
+.register-consent a {
+  color: var(--acceso-texto);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .submit-button {
@@ -172,7 +192,8 @@
 }
 
 @media (max-width: 520px) {
-  .form-row {
+  .form-row,
+  .register-consents {
     grid-template-columns: minmax(0, 1fr);
   }
 }
