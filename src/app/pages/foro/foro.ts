@@ -3,19 +3,33 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
+import { PortadaPublicacionComponent } from '../../shared/portada-publicacion/portada-publicacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
 import { AutenticacionService } from '../../services/autenticacion';
 import { documentosLegales } from '../../shared/documentos-legales';
 
-interface TemaApi { id: number; titulo: string; descripcion: string; categoria_id: number; activo: boolean; vistas: number; urgente: boolean; autor_id: number; autor?: string; }
-interface RespuestaApi { tema_id: number; activo: boolean; }
+interface TemaApi {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  categoria_id: number;
+  activo: boolean;
+  vistas: number;
+  urgente: boolean;
+  autor_id: number;
+  autor?: string;
+}
+interface RespuestaApi {
+  tema_id: number;
+  activo: boolean;
+}
 type EdicionTema = Pick<TemaApi, 'titulo' | 'descripcion' | 'categoria_id'>;
 
 @Component({
   selector: 'app-foro',
-  imports: [CommonModule, FormsModule, RouterLink, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PortadaPublicacionComponent, SiteHeaderComponent, SiteFooterComponent],
   templateUrl: './foro.html',
   styleUrl: './foro.css',
 })
@@ -33,21 +47,32 @@ export class ForoComponent implements OnInit {
   protected readonly guardando = signal(false);
   protected readonly tiposPublicacion = computed(() => this.catalogo().map((item) => item.nombre));
   protected readonly categoriasApi = computed(() => ['Todo', ...this.tiposPublicacion()]);
-  protected readonly publicaciones = computed(() => this.temas().map((tema) => ({
-    id: tema.id, titulo: tema.titulo, resumen: tema.descripcion, autor: tema.autor ?? 'Comunidad AgroCampo',
-    rol: '', respuestas: this.respuestas().filter((r) => r.activo && r.tema_id === tema.id).length,
-    vistas: tema.vistas, urgente: tema.urgente, guardado: this.guardados().includes(tema.id),
-    categoria: this.catalogo().find((item) => item.id === tema.categoria_id)?.nombre ?? 'Sin categoría',
-  })));
+  protected readonly publicaciones = computed(() =>
+    this.temas().map((tema) => ({
+      id: tema.id,
+      titulo: tema.titulo,
+      resumen: tema.descripcion,
+      autor: tema.autor ?? 'Comunidad AgroCampo',
+      respuestas: this.respuestas().filter((r) => r.activo && r.tema_id === tema.id).length,
+      vistas: tema.vistas,
+      urgente: tema.urgente,
+      guardado: this.guardados().includes(tema.id),
+      categoria:
+        this.catalogo().find((item) => item.id === tema.categoria_id)?.nombre ?? 'Sin categoría',
+    })),
+  );
   protected categoriaActiva = 'Todo';
   protected busqueda = '';
   protected publicarAbierto = false;
+  protected temaAbierto: number | null = null;
   protected temaEditando: number | null = null;
   protected nuevoTitulo = '';
   protected nuevaCategoria: number | null = null;
   protected nuevaDescripcion = '';
 
-  get categorias(): string[] { return this.categoriasApi(); }
+  get categorias(): string[] {
+    return this.categoriasApi();
+  }
 
   ngOnInit(): void {
     forkJoin({
@@ -69,21 +94,31 @@ export class ForoComponent implements OnInit {
 
   get publicacionesFiltradas() {
     const termino = this.busqueda.trim().toLowerCase();
-    return this.publicaciones().filter((post) => (this.categoriaActiva === 'Todo' || post.categoria === this.categoriaActiva)
-      && `${post.titulo} ${post.resumen} ${post.categoria}`.toLowerCase().includes(termino));
+    return this.publicaciones().filter(
+      (post) =>
+        (this.categoriaActiva === 'Todo' || post.categoria === this.categoriaActiva) &&
+        `${post.titulo} ${post.resumen} ${post.categoria}`.toLowerCase().includes(termino),
+    );
   }
 
-  seleccionarCategoria(categoria: string): void { this.categoriaActiva = categoria; }
-  actualizarBusqueda(event: Event): void { this.busqueda = (event.target as HTMLInputElement).value; }
+  seleccionarCategoria(categoria: string): void {
+    this.categoriaActiva = categoria;
+  }
+  actualizarBusqueda(event: Event): void {
+    this.busqueda = (event.target as HTMLInputElement).value;
+  }
 
   alternarGuardado(post: { id: number; guardado: boolean }): void {
     if (this.guardando()) return;
     this.guardando.set(true);
     this.errorApi.set('');
-    this.api.crear<number[]>('temas-guardados', { tema_id: post.id, guardado: !post.guardado })
-      .pipe(finalize(() => this.guardando.set(false))).subscribe({
+    this.api
+      .crear<number[]>('temas-guardados', { tema_id: post.id, guardado: !post.guardado })
+      .pipe(finalize(() => this.guardando.set(false)))
+      .subscribe({
         next: (ids) => this.guardados.set(ids),
-        error: (error) => this.errorApi.set(mensajeApi(error, 'No fue posible actualizar tus temas guardados.')),
+        error: (error) =>
+          this.errorApi.set(mensajeApi(error, 'No fue posible actualizar tus temas guardados.')),
       });
   }
 
@@ -103,7 +138,9 @@ export class ForoComponent implements OnInit {
     this.temaEditando = id;
     this.nuevoTitulo = tema.titulo;
     this.nuevaDescripcion = tema.descripcion;
-    this.nuevaCategoria = this.catalogo().some((item) => item.id === tema.categoria_id) ? tema.categoria_id : null;
+    this.nuevaCategoria = this.catalogo().some((item) => item.id === tema.categoria_id)
+      ? tema.categoria_id
+      : null;
   }
 
   guardarPublicacion(): void {
@@ -121,24 +158,32 @@ export class ForoComponent implements OnInit {
     this.errorFormulario.set('');
     const datos: EdicionTema = { titulo, descripcion, categoria_id: categoria.id };
     if (id !== null) {
-      this.api.actualizar<EdicionTema>('temas', id, datos)
-        .pipe(finalize(() => this.guardando.set(false))).subscribe({
+      this.api
+        .actualizar<EdicionTema>('temas', id, datos)
+        .pipe(finalize(() => this.guardando.set(false)))
+        .subscribe({
           next: (cambios) => {
-            this.temas.update((items) => items.map((tema) => tema.id === id ? { ...tema, ...cambios } : tema));
+            this.temas.update((items) =>
+              items.map((tema) => (tema.id === id ? { ...tema, ...cambios } : tema)),
+            );
             this.cerrarFormulario();
             this.mensaje.set('El tema se actualizó correctamente.');
           },
-          error: (error) => this.errorFormulario.set(mensajeApi(error, 'No fue posible actualizar el tema.')),
+          error: (error) =>
+            this.errorFormulario.set(mensajeApi(error, 'No fue posible actualizar el tema.')),
         });
       return;
     }
-    this.api.crear<TemaApi>('temas', datos)
-      .pipe(finalize(() => this.guardando.set(false))).subscribe({
+    this.api
+      .crear<TemaApi>('temas', datos)
+      .pipe(finalize(() => this.guardando.set(false)))
+      .subscribe({
         next: (tema) => {
           this.temas.update((items) => [{ ...tema, autor: this.auth.usuario()?.nombre }, ...items]);
           this.cerrarFormulario();
         },
-        error: (error) => this.errorFormulario.set(mensajeApi(error, 'No fue posible publicar el tema.')),
+        error: (error) =>
+          this.errorFormulario.set(mensajeApi(error, 'No fue posible publicar el tema.')),
       });
   }
 

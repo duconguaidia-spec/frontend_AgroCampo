@@ -1,0 +1,193 @@
+.section-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: clamp(325px, 29vw, 400px);
+  padding: clamp(50px, 5vw, 68px) 0 112px;
+  color: #fff;
+  background: #10223b;
+}
+
+.section-hero::before,
+.section-hero::after {
+  position: absolute;
+  pointer-events: none;
+  content: '';
+}
+
+.section-hero::before {
+  z-index: -2;
+  inset: 0 0 0 33%;
+  background: var(--section-photo, none) var(--section-photo-position, center) / cover no-repeat;
+}
+
+.section-hero::after {
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(10 27 48 / 63%), transparent 58%),
+    linear-gradient(90deg, #10223b 30%, rgb(16 34 59 / 93%) 47%, rgb(16 34 59 / 76%) 62%, rgb(16 34 59 / 20%) 88%);
+}
+
+.section-hero--estadisticas {
+  --section-photo: url('../../assets/images/ganado-acceso.jpg');
+  --section-photo-position: center 66%;
+}
+
+.section-hero--veterinarias {
+  --section-photo: url('../../assets/images/veterinarias-portada.png');
+  --section-photo-position: center 52%;
+}
+
+.section-hero--noticias {
+  --section-photo: url('../../assets/images/campo_verde.jpg');
+  --section-photo-position: center 46%;
+}
+
+.section-hero--foro {
+  --section-photo: url('../../assets/images/fondo_login.png');
+  --section-photo-position: 65% 55%;
+}
+
+.section-hero--contenido,
+.section-hero--soporte {
+  --section-photo: url('../../assets/images/campo_atardecer.jpg');
+  --section-photo-position: right 48%;
+}
+
+.section-hero-inner {
+  width: min(1240px, calc(100% - 44px));
+  margin-inline: auto;
+}
+
+.section-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #93efac;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.section-hero-kicker::before {
+  flex: 0 0 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: '';
+}
+
+.section-hero h1 {
+  max-width: min(760px, 68%);
+  margin: 12px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(2.125rem, 4.45vw, 3.75rem);
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+
+.section-hero-description {
+  max-width: min(650px, 65%);
+  margin: 0;
+  color: #e2eaf2;
+  line-height: 1.6;
+}
+
+.section-panel {
+  position: relative;
+  width: min(1240px, calc(100% - 44px));
+  margin: -60px auto 60px;
+  padding: 24px;
+  border: 1px solid #dfe8e3;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 45px rgb(3 21 46 / 9%);
+}
+
+.section-panel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section-panel-search {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dfe8e3;
+  border-radius: 11px;
+  color: #14213d;
+  background: #f9fbfa;
+}
+
+.section-panel-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+}
+
+.section-panel-action {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #147b3d;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.section-panel-action:hover {
+  background: #106e38;
+}
+
+.section-panel-search:focus-within,
+.section-panel-action:focus-visible {
+  outline: 2px solid #128c43;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .section-hero::before {
+    inset-inline-start: 18%;
+  }
+
+  .section-hero::after {
+    background: linear-gradient(90deg, #10223b 8%, rgb(16 34 59 / 94%) 44%, rgb(16 34 59 / 71%) 100%);
+  }
+
+  .section-hero h1,
+  .section-hero-description {
+    max-width: min(650px, 100%);
+  }
+}
+
+@media (max-width: 600px) {
+  .section-hero {
+    min-height: 0;
+    padding: 44px 0 100px;
+  }
+
+  .section-hero-inner,
+  .section-panel {
+    width: calc(100% - 28px);
+  }
+
+  .section-panel {
+    padding: 16px;
+  }
+}

@@ -1,40 +1,89 @@
 <div class="foro-page">
   <app-site-header />
   <main>
-    <section class="foro-hero">
-      <div class="shell">
-        <div>
-          <p class="eyebrow">Contenido educativo</p>
-          <h1>Comparte tu conocimiento del campo</h1><span>Conecta con agricultores, ganaderos y expertos. Resuelve
-            dudas, comparte experiencias y aprende juntos.</span>
-        </div>
-        <aside>¿Cuál es la mejor época para sembrar maíz en clima cálido?</aside>
+    <section class="section-hero section-hero--foro">
+      <div class="section-hero-inner">
+        <p class="section-hero-kicker">Compartenos tu idea justo aqui</p>
+        <h1>Comparte tu conocimiento del campo</h1>
+        <p class="section-hero-description">
+          Conecta con agricultores, ganaderos y expertos. Resuelve dudas, comparte experiencias y
+          aprende juntos.
+        </p>
       </div>
     </section>
-    <section class="forum shell">
-      <div class="category-tabs">@for (categoria of categorias; track categoria) { <button type="button"
-          [class.active]="categoriaActiva === categoria" (click)="seleccionarCategoria(categoria)">{{ categoria
-          }}</button> }</div>
+    <section class="section-panel" aria-label="Publicaciones del foro">
+      <div class="section-panel-toolbar">
+        <label class="section-panel-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Buscar en el foro…"
+            aria-label="Buscar en el foro"
+            [value]="busqueda"
+            (input)="actualizarBusqueda($event)"
+          />
+        </label>
+      </div>
+      <div class="category-tabs">
+        @for (categoria of categorias; track categoria) {
+          <button
+            type="button"
+            [class.active]="categoriaActiva === categoria"
+            (click)="seleccionarCategoria(categoria)"
+          >
+            {{ categoria }}
+          </button>
+        }
+      </div>
       <div class="forum-layout">
         <section class="forum-main">
           <ng-template #formularioTema>
             <form class="composer-form" (ngSubmit)="guardarPublicacion()">
               <div class="composer-fila">
-                <input type="text" class="composer-titulo" name="titulo" [(ngModel)]="nuevoTitulo"
-                  aria-label="Título" placeholder="Título de tu pregunta o experiencia" required />
-                <select class="composer-tipo" name="categoria" [(ngModel)]="nuevaCategoria" aria-label="Categoría" required>
+                <input
+                  type="text"
+                  class="composer-titulo"
+                  name="titulo"
+                  [(ngModel)]="nuevoTitulo"
+                  aria-label="Título"
+                  placeholder="Título de tu pregunta o experiencia"
+                  required
+                />
+                <select
+                  class="composer-tipo"
+                  name="categoria"
+                  [(ngModel)]="nuevaCategoria"
+                  aria-label="Categoría"
+                  required
+                >
                   <option [ngValue]="null" disabled>Selecciona una categoría</option>
                   @for (categoria of catalogo(); track categoria.id) {
                     <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
                   }
                 </select>
               </div>
-              <textarea name="descripcion" [(ngModel)]="nuevaDescripcion" aria-label="Descripción"
-                placeholder="Describe tu pregunta o experiencia con más detalle" required></textarea>
-              @if (errorFormulario()) { <p role="alert">{{ errorFormulario() }}</p> }
+              <textarea
+                name="descripcion"
+                [(ngModel)]="nuevaDescripcion"
+                aria-label="Descripción"
+                placeholder="Describe tu pregunta o experiencia con más detalle"
+                required
+              ></textarea>
+              @if (errorFormulario()) {
+                <p role="alert">{{ errorFormulario() }}</p>
+              }
               <div class="composer-actions">
-                <button type="submit" [disabled]="guardando()">{{ temaEditando === null ? 'Publicar' : 'Guardar cambios' }}</button>
-                <button type="button" class="quiet" [disabled]="guardando()" (click)="cerrarFormulario()">Cancelar</button>
+                <button type="submit" [disabled]="guardando()">
+                  {{ temaEditando === null ? 'Publicar' : 'Guardar cambios' }}
+                </button>
+                <button
+                  type="button"
+                  class="quiet"
+                  [disabled]="guardando()"
+                  (click)="cerrarFormulario()"
+                >
+                  Cancelar
+                </button>
               </div>
             </form>
           </ng-template>
@@ -43,49 +92,116 @@
             @if (publicarAbierto) {
               <ng-container [ngTemplateOutlet]="formularioTema" />
             } @else {
-              <button type="button" class="composer-placeholder" [disabled]="guardando()" (click)="abrirPublicacion()">¿Tienes una
-                pregunta o experiencia que compartir?</button>
-              <button type="button" class="publish-button" [disabled]="guardando()" (click)="abrirPublicacion()">Nueva
-                publicación</button>
+              <button
+                type="button"
+                class="composer-placeholder"
+                [disabled]="guardando()"
+                (click)="abrirPublicacion()"
+              >
+                ¿Tienes una pregunta o experiencia que compartir?
+              </button>
+              <button
+                type="button"
+                class="publish-button"
+                [disabled]="guardando()"
+                (click)="abrirPublicacion()"
+              >
+                Nueva publicación
+              </button>
             }
           </div>
           <nav class="forum-safety" aria-label="Reglas y reportes del foro">
             <a [routerLink]="rutaTerminos">Reglas de publicación</a>
             <a routerLink="/ayuda-soporte">Reportar contenido</a>
           </nav>
-          @if (errorApi()) { <p role="alert">{{ errorApi() }}</p> }
-          @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
-          <div class="post-list">@for (post of publicacionesFiltradas; track post.id) { <article class="post">
-              <div class="post-top"><span class="post-category">{{ post.categoria }}</span>@if (post.urgente) { <span
-                  class="urgent">▲ Urgente</span> }</div>
-              <h2>{{ post.titulo }}</h2>
-              @if (temaEditando === post.id && auth.puedeGestionarContenido()) {
-                <ng-container [ngTemplateOutlet]="formularioTema" />
-              } @else {
-                <p>{{ post.resumen }}</p>
-              }
-              <div class="post-bottom">
-                <div class="author"><span class="avatar">{{ post.autor.slice(0, 2).toUpperCase() }}</span>
-                  <div><strong>{{ post.autor }}</strong><small>{{ post.rol }}</small></div>
-                </div>
-                <div class="post-actions"><span>◌ {{ post.respuestas }} respuestas</span><span>◉ {{ post.vistas | number
-                    }} vistas</span><button type="button" [disabled]="guardando()" (click)="alternarGuardado(post)">{{ post.guardado ? '✓
-                    Guardado' : '⌑ Guardar' }}</button>
-                  @if (auth.puedeGestionarContenido() && temaEditando !== post.id) {
-                    <button type="button" [disabled]="guardando()" (click)="abrirEdicion(post.id)">Editar</button>
+          @if (errorApi()) {
+            <p role="alert">{{ errorApi() }}</p>
+          }
+          @if (mensaje()) {
+            <p role="status">{{ mensaje() }}</p>
+          }
+          <div class="post-list publication-grid">
+            @for (post of publicacionesFiltradas; track post.id) {
+              @let abierto = temaAbierto === post.id;
+              @let editando = temaEditando === post.id && auth.puedeGestionarContenido();
+              <article class="post publication-card" [class.post-editing]="editando">
+                @if (editando) {
+                  <h2 class="publication-title">{{ post.titulo }}</h2>
+                  <ng-container [ngTemplateOutlet]="formularioTema" />
+                } @else {
+                  <h2 class="post-title">
+                    <button
+                      type="button"
+                      class="publication-link"
+                      [attr.aria-label]="(abierto ? 'Cerrar tema: ' : 'Leer tema: ') + post.titulo"
+                      [attr.aria-expanded]="abierto"
+                      [attr.aria-controls]="'tema-texto-' + post.id"
+                      (click)="temaAbierto = abierto ? null : post.id"
+                    >
+                      <app-portada-publicacion [accion]="abierto ? 'Cerrar tema' : 'Leer tema'" />
+                      <span class="publication-title">{{ post.titulo }}</span>
+                    </button>
+                  </h2>
+                }
+                <div class="post-top">
+                  <span class="post-category">{{ post.categoria }}</span>
+                  @if (post.urgente) {
+                    <span class="urgent">▲ Urgente</span>
                   }
                 </div>
-              </div>
-            </article> } @empty { <div class="no-posts">No hay conversaciones en esta categoría todavía.</div> }</div>
+                @if (!editando) {
+                  <p [id]="'tema-texto-' + post.id" [class]="abierto ? 'post-description' : 'publication-excerpt'">
+                    {{ post.resumen }}
+                  </p>
+                }
+                <div class="post-bottom">
+                  <div class="author">
+                    <span class="avatar" aria-hidden="true">{{ post.autor.slice(0, 2).toUpperCase() }}</span>
+                    <strong>{{ post.autor }}</strong>
+                  </div>
+                  <div class="post-actions">
+                    <span>{{ post.respuestas }} {{ post.respuestas === 1 ? 'respuesta' : 'respuestas' }}</span>
+                    <span>{{ post.vistas | number }} {{ post.vistas === 1 ? 'vista' : 'vistas' }}</span>
+                    <button
+                      type="button"
+                      [disabled]="guardando()"
+                      (click)="alternarGuardado(post)"
+                    >
+                      {{
+                        post.guardado
+                          ? '✓
+                    Guardado'
+                          : '⌑ Guardar'
+                      }}
+                    </button>
+                    @if (auth.puedeGestionarContenido() && temaEditando !== post.id) {
+                      <button
+                        type="button"
+                        [disabled]="guardando()"
+                        (click)="abrirEdicion(post.id)"
+                      >
+                        Editar
+                      </button>
+                    }
+                  </div>
+                </div>
+              </article>
+            } @empty {
+              <div class="no-posts">No hay conversaciones en esta categoría todavía.</div>
+            }
+          </div>
         </section>
-        <aside class="sidebar"><label class="forum-search"><span>⌕</span><input type="search"
-              placeholder="Buscar en el foro…" [value]="busqueda" (input)="actualizarBusqueda($event)" /></label>
+        <aside class="sidebar">
           <section class="weather">
             <h2>⛅ Pronóstico agrícola</h2>
             <p>Bogotá, Cundinamarca</p>
-            <div><span><b>HOY</b>⛅<small>20 °C</small></span><span><b>MAR</b>🌧<small>14
-                  °C</small></span><span><b>MIÉ</b>🌤<small>16 °C</small></span><span><b>JUE</b>⛅<small>15
-                  °C</small></span><span><b>VIE</b>☀<small>20 °C</small></span></div>
+            <div>
+              <span><b>HOY</b>⛅<small>20 °C</small></span
+              ><span><b>MAR</b>🌧<small>14 °C</small></span
+              ><span><b>MIÉ</b>🌤<small>16 °C</small></span
+              ><span><b>JUE</b>⛅<small>15 °C</small></span
+              ><span><b>VIE</b>☀<small>20 °C</small></span>
+            </div>
           </section>
           <section class="side-card">
             <h2>Expertos del mes</h2>
@@ -94,8 +210,9 @@
             <p><b>RG</b> Ricardo Gómez <small>Fitosanidad · Valle</small></p>
           </section>
           <section class="side-card topics">
-            <h2>Temas populares</h2><span>arroz</span><span>maíz</span><span>ganado
-              bovino</span><span>fertilizantes</span><span>plagas</span><span>drones agrícolas</span>
+            <h2>Temas populares</h2>
+            <span>arroz</span><span>maíz</span><span>ganado bovino</span><span>fertilizantes</span
+            ><span>plagas</span><span>drones agrícolas</span>
           </section>
         </aside>
       </div>

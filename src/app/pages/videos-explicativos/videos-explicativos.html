@@ -1,141 +1,142 @@
 <div class="videos-page">
   <app-site-header />
   <main>
-    <section class="videos-hero">
-      <div class="shell hero-content">
-        <div>
-          <p class="eyebrow">Aprende-comparte-cultiva</p>
-          <h1>Conoce más del campo<br />con expertos en el área</h1>
-          <p class="hero-copy">
-            Cada video está elaborado con información práctica, clara y actualizada, pensada para
-            productores experimentados y para estudiantes y emprendedores del sector agropecuario.
-          </p>
-          @if (autenticacion.puedeGestionarContenido()) {
-            <button class="add-video-button" type="button" (click)="abrirFormulario()">
-              Agregar video
-            </button>
-          }
-        </div>
-        <aside>¿Qué fertilizantes se pueden utilizar en el maíz?</aside>
+    <section class="section-hero section-hero--contenido">
+      <div class="section-hero-inner">
+        <p class="section-hero-kicker">Aprende-comparte-cultiva</p>
+        <h1>Conoce más del campo con expertos en el área</h1>
+        <p class="section-hero-description">
+          Explora videos educativos sobre el sector agropecuario.
+        </p>
       </div>
     </section>
 
-    @if (formularioVisible && autenticacion.puedeGestionarContenido()) {
-      <section class="shell video-form-shell" aria-labelledby="nuevo-video">
-        <div class="form-heading">
-          <div>
-            <p class="eyebrow">Contenido educativo</p>
-            <h2 id="nuevo-video">Nuevo video</h2>
-          </div>
+    <section class="section-panel" aria-label="Contenido agropecuario">
+      <div class="section-panel-toolbar">
+        <label class="section-panel-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Buscar videos"
+            aria-label="Buscar videos"
+            [value]="termino"
+            (input)="actualizarBusqueda($event)"
+          />
+        </label>
+        @if (autenticacion.puedeGestionarContenido()) {
           <button
+            class="section-panel-action"
             type="button"
-            class="close-form"
-            (click)="cancelarFormulario()"
-            aria-label="Cerrar formulario"
+            [attr.aria-expanded]="formularioVisible"
+            (click)="abrirFormulario()"
           >
-            ×
-          </button>
-        </div>
-        <form class="video-form" (ngSubmit)="revisarVideo()">
-          <label>Título<input [(ngModel)]="nuevoVideo.titulo" name="titulo" required /></label>
-          <label
-            >Categoría<select [(ngModel)]="nuevoVideo.categoria" name="categoria" required>
-              @for (categoria of catalogo(); track categoria.id) {
-                <option [value]="categoria.nombre">{{ categoria.nombre }}</option>
-              }
-            </select></label
-          >
-          <label class="form-full"
-            >Descripción<textarea
-              [(ngModel)]="nuevoVideo.descripcion"
-              name="descripcion"
-              rows="4"
-              required
-            ></textarea>
-          </label>
-          <label class="form-full"
-            >Enlace del video<input
-              [(ngModel)]="nuevoVideo.enlace"
-              name="enlace"
-              type="url"
-              placeholder="https://www.youtube.com/..."
-              required
-          /></label>
-          @if (errorApi()) {
-            <p class="form-error" role="alert">{{ errorApi() }}</p>
-          }
-          <div class="form-actions">
-            <button type="button" class="secondary-button" (click)="cancelarFormulario()">
-              Cancelar</button
-            ><button type="submit" class="submit-video">Siguiente</button>
-          </div>
-        </form>
-      </section>
-    }
-
-    <section class="shell content-area">
-      @if (!formularioVisible && errorApi()) {
-        <p role="alert">{{ errorApi() }}</p>
-      }
-      <div class="category-tabs" aria-label="Filtrar videos por categoría">
-        @for (categoria of categorias; track categoria) {
-          <button
-            type="button"
-            [class.active]="categoriaActiva === categoria"
-            (click)="seleccionarCategoria(categoria)"
-          >
-            {{ categoria }}
+            Agregar video
           </button>
         }
       </div>
 
-      <div class="video-layout">
-        <section>
-          <label class="forum-search video-search">
-            <span aria-hidden="true">⌕</span>
-            <input
-              type="search"
-              placeholder="Buscar video"
-              aria-label="Buscar video"
-              [value]="termino"
-              (input)="actualizarBusqueda($event)"
-            />
-          </label>
-
-          <div class="video-list">
-            @for (video of videosFiltrados; track video.id) {
-              <article class="video-card">
-                <div class="video-copy">
-                  <span class="video-category">{{ video.categoria }}</span>
-                  <h2>{{ video.titulo }}</h2>
-                  <p>{{ video.descripcion }}</p>
-                </div>
-                <a
-                  class="video-preview"
-                  [href]="video.enlace"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  [attr.aria-label]="'Ver ' + video.titulo"
-                >
-                  @if (video.imagen) {
-                    <img [src]="video.imagen" alt="" class="video-thumbnail" />
-                  }
-                  <span class="play" aria-hidden="true">▶</span>
-                  <span class="watch-label">Ver video</span>
-                </a>
-              </article>
-            } @empty {
-              <div class="empty-state">
-                No encontramos videos con esa búsqueda. Prueba otra palabra o categoría.
-              </div>
-            }
+      @if (formularioVisible && autenticacion.puedeGestionarContenido()) {
+        <section class="video-form-shell" aria-labelledby="nuevo-video">
+          <div class="form-heading">
+            <div>
+              <p class="eyebrow">Contenido educativo</p>
+              <h2 id="nuevo-video">Nuevo video</h2>
+            </div>
+            <button
+              type="button"
+              class="close-form"
+              (click)="cancelarFormulario()"
+              aria-label="Cerrar formulario"
+            >
+              ×
+            </button>
           </div>
+          <form class="video-form" (ngSubmit)="revisarVideo()">
+            <label>Título<input [(ngModel)]="nuevoVideo.titulo" name="titulo" required /></label>
+            <label
+              >Categoría<select [(ngModel)]="nuevoVideo.categoria" name="categoria" required>
+                @for (categoria of catalogo(); track categoria.id) {
+                  <option [value]="categoria.nombre">{{ categoria.nombre }}</option>
+                }
+              </select></label
+            >
+            <label class="form-full"
+              >Descripción<textarea
+                [(ngModel)]="nuevoVideo.descripcion"
+                name="descripcion"
+                rows="4"
+                required
+              ></textarea>
+            </label>
+            <label class="form-full"
+              >Enlace del video<input
+                [(ngModel)]="nuevoVideo.enlace"
+                name="enlace"
+                type="url"
+                placeholder="https://www.youtube.com/..."
+                required
+            /></label>
+            @if (errorApi()) {
+              <p class="form-error" role="alert">{{ errorApi() }}</p>
+            }
+            <div class="form-actions">
+              <button type="button" class="secondary-button" (click)="cancelarFormulario()">
+                Cancelar</button
+              ><button type="submit" class="submit-video">Siguiente</button>
+            </div>
+          </form>
+        </section>
+      }
+
+      <div class="video-layout">
+        <section aria-labelledby="titulo-videos">
+          <h2 class="content-heading" id="titulo-videos">Videos explicativos</h2>
+          @if (errorCategorias()) { <p role="alert">{{ errorCategorias() }}</p> }
+          @if (categorias.length > 1) {
+            <div class="category-tabs" role="group" aria-label="Filtrar videos por categoría">
+              @for (categoria of categorias; track categoria) {
+                <button
+                  type="button"
+                  [class.active]="categoriaActiva === categoria"
+                  [attr.aria-pressed]="categoriaActiva === categoria"
+                  (click)="seleccionarCategoria(categoria)"
+                >
+                  {{ categoria === 'Todo' ? 'Todas las categorías' : categoria }}
+                </button>
+              }
+            </div>
+          }
+          @if (cargandoVideos()) {
+            <p role="status">Cargando videos…</p>
+          } @else if (errorVideos()) {
+            <p role="alert">{{ errorVideos() }}</p>
+          } @else {
+            <div class="video-list publication-grid">
+              @for (video of videosFiltrados; track video.id) {
+                <article class="video-card publication-card">
+                  <button
+                    class="publication-link"
+                    type="button"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'Ver video: ' + video.titulo"
+                    (click)="abrirVideo(video.titulo, video.enlace, visorContenido)"
+                  >
+                    <app-portada-publicacion [imagen]="video.imagen" [alternativa]="video.miniatura" accion="▶" />
+                    <span class="publication-title">{{ video.titulo }}</span>
+                    <span class="publication-meta">{{ video.categoria }}</span>
+                    @if (video.descripcion) {
+                      <span class="publication-excerpt">{{ video.descripcion }}</span>
+                    }
+                  </button>
+                </article>
+              } @empty {
+                <p class="empty-state">No encontramos videos con esos filtros.</p>
+              }
+            </div>
+          }
         </section>
 
         <aside class="sidebar">
-          <label class="forum-search"
-            ><span aria-hidden="true">⌕</span><input type="search" placeholder="Buscar en el foro…"
-          /></label>
           <section class="weather">
             <h2>🌤️ Pronóstico agrícola</h2>
             <p>Bogotá, Cundinamarca</p>
@@ -173,6 +174,41 @@
     </section>
   </main>
 
+  <dialog #visorContenido class="content-viewer" aria-labelledby="titulo-visor" (close)="cerrarVisor()">
+    <div class="viewer-heading">
+      <h2 id="titulo-visor">{{ vista()?.titulo ?? 'Contenido' }}</h2>
+      <button class="secondary-button" type="button" (click)="visorContenido.close()">Cerrar</button>
+    </div>
+
+    @if (vista(); as actual) {
+      @if (actual.youtube) {
+        <iframe
+          class="viewer-player"
+          [src]="actual.youtube"
+          [title]="actual.titulo"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      } @else if (actual.directo && !errorReproduccion()) {
+        <video
+          class="viewer-player"
+          [src]="actual.enlace"
+          [attr.aria-label]="actual.titulo"
+          controls
+          playsinline
+          preload="metadata"
+          (error)="errorReproduccion.set(true)"
+        ></video>
+      } @else {
+        <p>Este video se puede consultar en el enlace original.</p>
+      }
+      <a class="original-link" [href]="actual.enlace" target="_blank" rel="noopener noreferrer">
+        Abrir video original
+      </a>
+    }
+  </dialog>
+
   @if (confirmacionVisible) {
     <div
       class="confirmation-backdrop"
@@ -182,6 +218,7 @@
     >
       <section class="confirmation-card">
         <h2 id="confirmar-video">Confirmar publicación</h2>
+        <app-portada-publicacion [imagen]="portadaVideoNuevo" accion="▶" />
         <p>¿Deseas publicar el video “{{ nuevoVideo.titulo }}”?</p>
         <div>
           <button
