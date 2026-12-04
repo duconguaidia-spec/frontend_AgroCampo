@@ -15,7 +15,7 @@
   color: #fff;
   background:
     linear-gradient(105deg, rgba(3, 21, 46, 0.96), rgba(6, 36, 74, 0.82)),
-    url("/assets/images/campo-verde.jpg") center/cover;
+    url("../../../assets/images/campo_verde.jpg") center/cover;
 }
 .vet-hero p {
   color: #7ce79d;
@@ -80,14 +80,39 @@
   color: #14213d;
   outline: 0;
 }
+.location-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+}
+.location-controls button {
+  border: 1px solid #b8d7c4;
+  border-radius: 9px;
+  padding: 9px 13px;
+  color: #124b32;
+  background: #f0f8f3;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.location-controls button:disabled {
+  cursor: wait;
+}
+.location-controls p {
+  margin: 0;
+  color: #526174;
+  font-size: 0.85rem;
+}
 .directory-layout {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 22px;
 }
 .map-panel {
   position: relative;
-  min-height: 500px;
+  height: clamp(400px, 60vh, 560px);
   overflow: hidden;
   border-radius: 18px;
   background: #dfeee3;
@@ -97,63 +122,20 @@
 .map-fallback span { max-width: 300px; font-size: .84rem; line-height: 1.5; }
 .map-fallback a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .map-fallback button { border: 0; border-radius: 9px; padding: 11px 14px; color: #fff; background: #06244a; font-weight: 800; cursor: pointer; }
-.map-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.65;
-  background-image:
-    linear-gradient(#c6ddcc 1px, transparent 1px),
-    linear-gradient(90deg, #c6ddcc 1px, transparent 1px);
-  background-size: 34px 34px;
-  transform: rotate(-5deg) scale(1.1);
-}
-.map-panel::after {
-  content: "";
-  position: absolute;
-  inset: 15% 22%;
-  border-radius: 50%;
-  background: rgba(33, 196, 91, 0.12);
-  box-shadow:
-    0 0 0 35px rgba(7, 87, 201, 0.05),
-    0 0 0 80px rgba(33, 196, 91, 0.04);
-}
-.map-title,
-.map-copy {
-  position: absolute;
-  z-index: 2;
-  left: 18px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  color: #06244a;
-  background: rgba(255, 255, 255, 0.85);
-  font-size: 0.72rem;
-  font-weight: 900;
-}
-.map-title {
-  top: 18px;
-}
-.map-copy {
-  bottom: 18px;
-}
-.map-pin {
-  position: absolute;
-  z-index: 3;
-  width: 35px;
-  height: 35px;
-  border: 0;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--pin-color, #21c45b);
-  box-shadow: 0 5px 14px rgba(3, 21, 46, 0.22);
-  cursor: pointer;
+.map-status {
+  margin: 10px 0 0;
+  color: #526174;
+  font-size: 0.85rem;
 }
 .directory {
   display: grid;
   align-content: start;
   gap: 12px;
+  container-type: inline-size;
 }
 .directory-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -168,22 +150,21 @@
   color: #718096;
   font-size: 0.78rem;
 }
-.registrar{
+.registrar {
   border: 0;
   border-radius: 9px;
   padding: 10px 13px;
   color: #fff;
-  background: var(--pin-color, #21c45b);
+  background: #176542;
   font-size: 0.76rem;
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
 }
-.register,
 .vet-actions a {
   border: 0;
   border-radius: 9px;
-  padding: 10px 13px;
+  padding: 9px 12px;
   color: #fff;
   background: #06244a;
   font-size: 0.76rem;
@@ -193,27 +174,33 @@
 }
 .vet-card {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 13px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px 14px;
   align-items: center;
-  padding: 17px;
+  min-height: 80px;
+  padding: 14px 16px;
   border: 1px solid #dfe8e3;
   border-radius: 15px;
   background: #fff;
   transition: 0.2s ease;
 }
-.vet-card:hover {
-  transform: translateY(-3px);
+.vet-card:hover,
+.vet-card:focus-within {
+  border-color: #b8d7c4;
   box-shadow: 0 10px 25px rgba(3, 21, 46, 0.08);
 }
 .vet-logo {
   display: grid;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   place-items: center;
   border-radius: 13px;
   color: #fff;
   font-weight: 900;
+}
+.vet-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .vet-info h3 {
   margin: 0 0 4px;
@@ -221,14 +208,19 @@
   font-size: 1rem;
 }
 .vet-info p {
-  margin: 0 0 8px;
-  color: #718096;
-  font-size: 0.75rem;
+  margin: 0;
+  color: #526174;
+  font-size: 0.8rem;
+}
+.vet-info .vet-distance {
+  color: #175e3f;
+  font-weight: 700;
 }
 .vet-info div {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  margin-top: 7px;
 }
 .vet-info div span {
   padding: 4px 7px;
@@ -240,25 +232,21 @@
 }
 .vet-actions {
   display: flex;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .vet-actions a:last-child {
-  background: #21c45b;
+  background: #176542;
 }
-.empty,
-.contact-message {
+.empty {
   padding: 16px;
   border-radius: 12px;
   color: #66758a;
   background: #f4f7f5;
 }
-.contact-message {
-  color: #128c43;
-  background: #e6f7eb;
-}
 .service-info {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 18px;
   padding: 70px 0 90px;
 }
@@ -268,43 +256,40 @@
   border-radius: 18px;
   background: #fff;
 }
-.service-info span {
-  color: #21c45b;
-  font-weight: 900;
-}
 .service-info h2 {
+  margin: 0 0 8px;
   font-family: Georgia, serif;
   font-size: 1.25rem;
 }
 .service-info p {
+  margin: 0;
   color: #66758a;
   font-size: 0.86rem;
   line-height: 1.6;
 }
 @media (max-width: 900px) {
   .directory-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .map-panel {
-    min-height: 380px;
-  }
-  .service-info {
-    grid-template-columns: 1fr;
+    height: clamp(320px, 55vh, 460px);
   }
   .filters {
     grid-template-columns: 1fr;
+  }
+}
+@container (max-width: 440px) {
+  .vet-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .vet-actions {
+    grid-column: 2;
   }
 }
 @media (max-width: 600px) {
   .finder {
     width: calc(100% - 28px);
     padding: 16px;
-  }
-  .vet-card {
-    grid-template-columns: auto 1fr;
-  }
-  .vet-actions {
-    grid-column: 2;
   }
   .vet-hero {
     padding-bottom: 105px;

@@ -26,15 +26,17 @@
         <label>Nombre<input [(ngModel)]="borrador.nombre" name="nombre" required /></label>
         <label>Teléfono<input [(ngModel)]="borrador.telefono" name="telefono" required /></label>
         <label class="form-full">Dirección<input [(ngModel)]="borrador.direccion" name="direccion" required /></label>
-        <label class="form-full">Horarios<input [(ngModel)]="borrador.horarios" name="horarios" required /></label>
+        <label>Latitud (opcional)<input type="number" step="any" [(ngModel)]="borrador.latitud" name="latitud" /></label>
+        <label>Longitud (opcional)<input type="number" step="any" [(ngModel)]="borrador.longitud" name="longitud" /></label>
+        <label class="form-full">Horarios de atención (opcional)<textarea [(ngModel)]="borrador.horarios" name="horarios" rows="3"></textarea></label>
         <label class="form-full">Descripción<textarea [(ngModel)]="borrador.descripcion" name="descripcion" rows="4" required></textarea></label>
         <div class="form-actions"><button type="button" class="secondary-button" [disabled]="guardando" (click)="cancelarEdicion()">Cancelar</button><button type="submit" class="save-button" [disabled]="guardando">Guardar cambios</button></div>
       </form>
       }
 
       <div class="info-grid">
-        <article><i>📍</i><div><h2>Ubicación</h2><p>{{ veterinaria().direccion }}</p><a [href]="'https://www.google.com/maps/search/?api=1&query=' + veterinaria().direccion" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div></article>
-        <article><i>🕘</i><div><h2>Horarios</h2><p>{{ veterinaria().horarios }}</p></div></article>
+        <article><i>📍</i><div><h2>Ubicación</h2><p>{{ veterinaria().direccion }}</p><a [href]="enlaceMapa()" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div></article>
+        <article><i>🕘</i><div><h2>Horarios</h2><p class="horarios">{{ veterinaria().horarios.trim() || 'Consultar horarios' }}</p></div></article>
         <article><i>☎</i><div><h2>Teléfono</h2><p>{{ veterinaria().telefono }}</p></div></article>
       </div>
       <h2 class="section-description">{{ veterinaria().descripcion }}</h2>
