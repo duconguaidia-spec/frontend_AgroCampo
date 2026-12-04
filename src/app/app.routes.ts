@@ -55,5 +55,6 @@ export const routes: Routes = [
   })),
   { path: 'recuperacion-contrasena', component: RecuperacionContrasenaComponent, title: 'AgroCampo | Recuperar contraseña' },
   { path: 'restablecer-contrasena/:token', component: RestablecerContrasenaComponent, title: 'AgroCampo | Restablecer contraseña' },
+  { path: 'restablecer-contrasena', component: RestablecerContrasenaComponent, title: 'AgroCampo | Restablecer contraseña' },
   { path: '**', redirectTo: 'pagina-de-inicio' },
 ];

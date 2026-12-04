@@ -10,6 +10,7 @@ export interface UsuarioRegistrado {
   correo: string;
   telefono: string;
   contrasena: string;
+  codigo: string;
   rol: RolUsuario;
   aceptaciones: {
     terminos: boolean;
@@ -47,6 +48,10 @@ export class AutenticacionService {
 
   registrarUsuario(datos: UsuarioRegistrado): Observable<unknown> {
     return this.http.post(`${CUENTA}/registro`, datos).pipe(timeout(12000));
+  }
+
+  solicitarCodigoRegistro(correo: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${CUENTA}/codigo-registro`, { correo }).pipe(timeout(25000));
   }
 
   cerrarSesion(): void {
