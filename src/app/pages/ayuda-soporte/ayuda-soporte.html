@@ -49,7 +49,7 @@
           @if (errorPublicacion()) {
             <p class="form-error" role="alert">{{ errorPublicacion() }}</p>
           }
-          <button class="form-submit" type="submit" [disabled]="publicandoPregunta() || !nuevaPregunta.trim() || !nuevaRespuesta.trim()">
+          <button class="form-submit" type="submit" [disabled]="cargandoPreguntas() || publicandoPregunta() || !nuevaPregunta.trim() || !nuevaRespuesta.trim()">
             {{ publicandoPregunta() ? 'Publicando…' : 'Publicar pregunta' }}
           </button>
         </form>
@@ -60,7 +60,10 @@
       @if (cargandoPreguntas()) {
         <p class="faq-status" role="status">Cargando preguntas publicadas…</p>
       } @else if (errorPreguntas()) {
-        <p class="faq-status" role="alert">{{ errorPreguntas() }}</p>
+        <div class="faq-recovery">
+          <p class="faq-status" role="alert">{{ errorPreguntas() }}</p>
+          <button type="button" [disabled]="publicandoPregunta()" (click)="cargarPreguntas()">Reintentar</button>
+        </div>
       }
       <div class="faq-list">
         @for (pregunta of preguntasFiltradas; track pregunta.id) {
@@ -88,7 +91,7 @@
           <h3>Envía una solicitud a soporte</h3>
           <span>Selecciona el tipo de solicitud y cuéntanos los detalles.</span>
         </div>
-        <button type="button" [attr.aria-expanded]="reporteAbierto" [disabled]="enviando()" (click)="reporteAbierto = !reporteAbierto">
+        <button type="button" [attr.aria-expanded]="reporteAbierto" [disabled]="enviando()" (click)="alternarReporte()">
           {{ reporteAbierto ? 'Cancelar' : 'Crear reporte' }}
         </button>
       </div>

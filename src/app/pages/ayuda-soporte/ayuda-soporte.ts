@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
@@ -17,6 +18,7 @@ interface PreguntaApi { id: number; pregunta: string; respuesta: string; activo:
 })
 export class AyudaSoporteComponent implements OnInit {
   private readonly api = inject(ModulosService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly autenticacion = inject(AutenticacionService);
   protected readonly tiposReporte = tiposReporte;
   protected busqueda = '';
@@ -26,7 +28,7 @@ export class AyudaSoporteComponent implements OnInit {
   protected reporteAbierto = false;
   protected tipoReporte = '';
   protected descripcion = '';
-  protected readonly cargandoPreguntas = signal(true);
+  protected readonly cargandoPreguntas = signal(false);
   protected readonly errorPreguntas = signal('');
   protected readonly publicandoPregunta = signal(false);
   protected readonly resultadoPregunta = signal('');
@@ -45,10 +47,19 @@ export class AyudaSoporteComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.cargarPreguntas();
+  }
+
+  protected cargarPreguntas(): void {
+    if (this.cargandoPreguntas() || this.publicandoPregunta()) return;
+
+    this.cargandoPreguntas.set(true);
+    this.errorPreguntas.set('');
     this.api.listar<PreguntaApi>('preguntas').pipe(
+      takeUntilDestroyed(this.destroyRef),
       finalize(() => this.cargandoPreguntas.set(false)),
     ).subscribe({
-      next: (items) => this.preguntas.set(items),
+      next: (items) => this.preguntas.set(items ?? []),
       error: () => this.errorPreguntas.set('No fue posible cargar todas las preguntas publicadas.'),
     });
   }
@@ -75,7 +86,7 @@ export class AyudaSoporteComponent implements OnInit {
   protected publicarPregunta(): void {
     const pregunta = this.nuevaPregunta.trim();
     const respuesta = this.nuevaRespuesta.trim();
-    if (!this.autenticacion.esAdministrador() || this.publicandoPregunta() || !pregunta || !respuesta) return;
+    if (!this.autenticacion.esAdministrador() || this.cargandoPreguntas() || this.publicandoPregunta() || !pregunta || !respuesta) return;
 
     this.publicandoPregunta.set(true);
     this.errorPublicacion.set('');
@@ -94,6 +105,14 @@ export class AyudaSoporteComponent implements OnInit {
     });
   }
 
+  protected alternarReporte(): void {
+    if (this.enviando()) return;
+
+    this.reporteAbierto = !this.reporteAbierto;
+    this.errorApi.set('');
+    if (this.reporteAbierto) this.numeroReporte.set(null);
+  }
+
   protected enviarReporte(): void {
     const tipo = this.tipoSeleccionado;
     const descripcion = this.descripcion.trim();
@@ -102,11 +121,15 @@ export class AyudaSoporteComponent implements OnInit {
     this.enviando.set(true);
     this.errorApi.set('');
     this.numeroReporte.set(null);
-    this.api.crear<{ id: number }>('tickets', { tipo: tipo.id, descripcion }).pipe(
+    this.api.crear<{ id: number } | null>('tickets', { tipo: tipo.id, descripcion }).pipe(
       finalize(() => this.enviando.set(false)),
     ).subscribe({
-      next: ({ id }) => {
-        this.numeroReporte.set(id);
+      next: (reporte) => {
+        if (!reporte || !Number.isSafeInteger(reporte.id) || reporte.id <= 0) {
+          this.errorApi.set('El servidor no confirmó el número de reporte.');
+          return;
+        }
+        this.numeroReporte.set(reporte.id);
         this.reporteAbierto = false;
         this.tipoReporte = '';
         this.descripcion = '';

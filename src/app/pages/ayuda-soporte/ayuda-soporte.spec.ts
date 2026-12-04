@@ -19,6 +19,11 @@ describe('AyudaSoporteComponent', () => {
     fixture = TestBed.createComponent(AyudaSoporteComponent);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  function responderPreguntas(): void {
     http.expectOne('/api/v1/modulos/preguntas').flush({
       data: [
         { id: 1, pregunta: '¿Cómo veo mi perfil?', respuesta: 'Abre el menú de tu cuenta.', activo: true },
@@ -26,12 +31,11 @@ describe('AyudaSoporteComponent', () => {
         { id: 3, pregunta: 'Pregunta retirada', respuesta: 'Respuesta retirada.', activo: false },
       ],
     });
-    await fixture.whenStable();
-  });
-
-  afterEach(() => http.verify());
+    fixture.detectChanges();
+  }
 
   it('despliega y filtra las preguntas en una sección independiente de soporte', () => {
+    responderPreguntas();
     const vista: HTMLElement = fixture.nativeElement;
     const preguntas = vista.querySelector<HTMLElement>('section[aria-labelledby="preguntas-frecuentes"]')!;
     const soporte = vista.querySelector<HTMLElement>('section[aria-labelledby="soporte"]')!;
@@ -59,7 +63,22 @@ describe('AyudaSoporteComponent', () => {
     expect(preguntas.querySelector('summary')?.textContent).toContain('¿Cómo veo los videos?');
   });
 
+  it('mantiene las preguntas de ayuda tras un error y permite recuperar las publicadas', () => {
+    http.expectOne('/api/v1/modulos/preguntas').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    fixture.detectChanges();
+
+    const vista: HTMLElement = fixture.nativeElement;
+    expect(vista.querySelector('.faq-list')?.textContent).toContain('¿Cómo recupero mi contraseña?');
+    expect(vista.querySelector('.faq-recovery [role="alert"]')?.textContent).toContain('No fue posible cargar');
+    vista.querySelector<HTMLButtonElement>('.faq-recovery button')!.click();
+    responderPreguntas();
+
+    expect(vista.querySelector('.faq-recovery')).toBeNull();
+    expect(vista.querySelector('.faq-list')?.textContent).toContain('¿Cómo veo mi perfil?');
+  });
+
   it('permite al administrador publicar una pregunta y muestra la respuesta guardada', async () => {
+    responderPreguntas();
     const autenticacion = TestBed.inject(AutenticacionService);
     autenticacion.iniciarSesion('prueba@example.invalid', 'prueba').subscribe();
     http.expectOne('/api/v1/cuenta/login').flush({
@@ -94,6 +113,7 @@ describe('AyudaSoporteComponent', () => {
   });
 
   it('exige un tipo de solicitud, muestra la indicación y guarda el reporte con su tipo', async () => {
+    responderPreguntas();
     const vista: HTMLElement = fixture.nativeElement;
     vista.querySelector<HTMLButtonElement>('.incident button')!.click();
     fixture.detectChanges();
@@ -120,7 +140,23 @@ describe('AyudaSoporteComponent', () => {
 
     const solicitud = http.expectOne({ method: 'POST', url: '/api/v1/modulos/tickets' });
     expect(solicitud.request.body).toEqual({ tipo: 'denuncia', descripcion });
-    solicitud.flush({ data: { id: 42 } });
+    solicitud.flush({ data: null });
+    fixture.detectChanges();
+    expect(vista.querySelector('.success')).toBeNull();
+    expect(vista.querySelector('.support-section [role="alert"]')?.textContent).toContain('no confirmó el número');
+
+    const alternar = vista.querySelector<HTMLButtonElement>('.incident button')!;
+    alternar.click();
+    fixture.detectChanges();
+    expect(vista.querySelector('.support-section [role="alert"]')).toBeNull();
+    alternar.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(vista.querySelector<HTMLTextAreaElement>('.report-form textarea')?.value).toBe(descripcion);
+    vista.querySelector<HTMLButtonElement>('.report-form button')!.click();
+    const reenvio = http.expectOne({ method: 'POST', url: '/api/v1/modulos/tickets' });
+    expect(reenvio.request.body).toEqual({ tipo: 'denuncia', descripcion });
+    reenvio.flush({ data: { id: 42 } });
     fixture.detectChanges();
     expect(vista.querySelector('.success')?.textContent).toContain('reporte #42');
   });

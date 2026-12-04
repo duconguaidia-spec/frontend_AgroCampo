@@ -185,6 +185,25 @@
   color: #536177;
   font-size: 0.9rem;
 }
+.faq-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.faq-recovery .faq-status {
+  margin: 0;
+}
+.faq-recovery button {
+  padding: 6px 0;
+  border: 0;
+  color: #106e38;
+  background: transparent;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .incident {
   display: flex;
   justify-content: space-between;
