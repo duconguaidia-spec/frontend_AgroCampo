@@ -4,10 +4,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { RecuperacionContrasenaService } from '../../services/recuperacion-contrasena';
 import { mensajeApi } from '../../services/modulos';
+import { IconoComponent } from '../../shared/icono';
 
 @Component({
   selector: 'app-restablecer-contrasena',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconoComponent],
   templateUrl: './restablecer-contrasena.html',
   styleUrl: './restablecer-contrasena.css',
 })

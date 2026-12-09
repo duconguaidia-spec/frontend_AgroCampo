@@ -94,7 +94,7 @@
             [class.input-error]="password?.touched && password?.invalid" />
           <button class="password-button" type="button" (click)="mostrarPassword = !mostrarPassword"
             [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
-            <span class="password-eye" [class.is-visible]="mostrarPassword" aria-hidden="true"></span>
+            <app-icono [nombre]="mostrarPassword ? 'ojo-oculto' : 'ojo'" />
           </button>
         </div>
         @if (password?.touched && password?.invalid) {
@@ -121,7 +121,7 @@
           <button class="password-button" type="button"
             (click)="mostrarConfirmarPassword = !mostrarConfirmarPassword"
             [attr.aria-label]="mostrarConfirmarPassword ? 'Ocultar confirmación de contraseña' : 'Mostrar confirmación de contraseña'">
-            <span class="password-eye" [class.is-visible]="mostrarConfirmarPassword" aria-hidden="true"></span>
+            <app-icono [nombre]="mostrarConfirmarPassword ? 'ojo-oculto' : 'ojo'" />
           </button>
         </div>
         @if (confirmarPassword?.touched && confirmarPassword?.errors?.['required']) {

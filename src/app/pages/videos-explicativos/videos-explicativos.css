@@ -21,10 +21,10 @@
   font-family: Georgia, serif;
 }
 .close-form {
+  --tamano-icono: 21px;
   border: 0;
   background: transparent;
   color: #526174;
-  font-size: 1.8rem;
   cursor: pointer;
 }
 .video-form {
@@ -218,6 +218,13 @@
   align-content: start;
   gap: 12px;
 }
+.section-panel-search app-icono,
+.weather app-icono {
+  --tamano-icono: 18px;
+  --detalle-icono: #218557;
+  color: #16508d;
+}
+
 .side-card,
 .weather {
   padding: 18px;

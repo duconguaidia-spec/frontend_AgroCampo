@@ -6,18 +6,9 @@ import { finalize } from 'rxjs';
 import { PortadaPublicacionComponent } from '../../shared/portada-publicacion/portada-publicacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
-import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
-
-interface VideoApi {
-  id: number;
-  categoria_id?: number;
-  titulo: string;
-  descripcion?: string;
-  url_video: string;
-  imagen_url?: string;
-  activo: boolean;
-}
+import { CategoriaApi, ModulosService, VideoApi, mensajeApi } from '../../services/modulos';
 
 interface VistaVideo {
   titulo: string;
@@ -60,7 +51,13 @@ function normalizar(texto: string): string {
 
 @Component({
   selector: 'app-videos-explicativos',
-  imports: [FormsModule, PortadaPublicacionComponent, SiteHeaderComponent, SiteFooterComponent],
+  imports: [
+    FormsModule,
+    PortadaPublicacionComponent,
+    SiteHeaderComponent,
+    SiteFooterComponent,
+    IconoComponent,
+  ],
   templateUrl: './videos-explicativos.html',
   styleUrl: './videos-explicativos.css',
 })
@@ -108,11 +105,11 @@ export class VideosExplicativosComponent implements OnInit {
       next: (categorias) => this.catalogo.set(categorias.filter((item) => item.activo && item.tipo === 'video')),
       error: (error) => this.errorCategorias.set(mensajeApi(error, 'No fue posible cargar las categorías de video.')),
     });
-    this.api.listar<VideoApi>('videos').pipe(
+    this.api.listarVideosActivos().pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.cargandoVideos.set(false)),
     ).subscribe({
-      next: (videos) => this.videos.set(videos.filter((item) => item.activo).sort((a, b) => b.id - a.id)),
+      next: (videos) => this.videos.set([...videos].sort((a, b) => b.id - a.id)),
       error: (error) => this.errorVideos.set(mensajeApi(error, 'No fue posible cargar los videos.')),
     });
   }

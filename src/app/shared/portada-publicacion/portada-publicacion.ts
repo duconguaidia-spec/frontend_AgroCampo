@@ -1,7 +1,9 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { IconoComponent, NombreIcono } from '../icono';
 
 @Component({
   selector: 'app-portada-publicacion',
+  imports: [IconoComponent],
   template: `
     <img
       [src]="origen()"
@@ -11,8 +13,13 @@ import { Component, computed, input, signal } from '@angular/core';
       decoding="async"
       referrerpolicy="no-referrer"
     />
-    @if (accion()) {
-      <span class="accion" aria-hidden="true">{{ accion() }}</span>
+    @if (accion() || iconoAccion()) {
+      <span class="accion" aria-hidden="true">
+        {{ accion() }}
+        @if (iconoAccion(); as icono) {
+          <app-icono [nombre]="icono" />
+        }
+      </span>
     }
   `,
   styles: `
@@ -37,10 +44,12 @@ import { Component, computed, input, signal } from '@angular/core';
       position: absolute;
       right: 10px;
       bottom: 10px;
-      display: inline-grid;
+      display: inline-flex;
       min-width: 32px;
       min-height: 29px;
-      place-items: center;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       padding: 4px 8px;
       border-radius: 7px;
       color: #fff;
@@ -54,6 +63,7 @@ export class PortadaPublicacionComponent {
   readonly imagen = input('');
   readonly alternativa = input('');
   readonly accion = input('');
+  readonly iconoAccion = input<NombreIcono>();
   private readonly imagenesFallidas = signal<ReadonlySet<string>>(new Set());
   protected readonly origen = computed(() =>
     [this.imagen().trim(), this.alternativa().trim()]

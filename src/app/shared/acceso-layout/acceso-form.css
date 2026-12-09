@@ -67,32 +67,8 @@
   cursor: pointer;
 }
 
-.password-eye {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 11px;
-  border: 1px solid currentColor;
-  border-radius: 70%;
-}
-
-.password-eye::after {
-  width: 5px;
-  height: 5px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  content: '';
-}
-
-.password-eye.is-visible::before {
-  position: absolute;
-  width: 17px;
-  height: 1px;
-  background: currentColor;
-  box-shadow: 0 1px var(--acceso-campo);
-  transform: rotate(-40deg);
-  content: '';
+.password-button app-icono {
+  --tamano-icono: 20px;
 }
 
 .forgot-password,

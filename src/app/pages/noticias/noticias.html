@@ -17,7 +17,7 @@
     <section class="section-panel" aria-label="Buscar y consultar noticias">
       <div class="section-panel-toolbar">
         <label class="section-panel-search">
-          <span aria-hidden="true">⌕</span>
+          <app-icono nombre="buscar" />
           <input
             type="search"
             placeholder="Buscar noticias…"
@@ -42,7 +42,9 @@
         <section class="news-form-shell" aria-labelledby="agregar-noticia">
           <div class="form-heading">
             <div><p class="section-eyebrow">Administración</p><h2 id="agregar-noticia">Agregar noticia</h2></div>
-            <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">×</button>
+            <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">
+              <app-icono nombre="cerrar" />
+            </button>
           </div>
           <form class="news-form" (ngSubmit)="agregarNoticia()">
             <label>Título<input [(ngModel)]="nuevaNoticia.titulo" name="titulo" required /></label>
@@ -149,7 +151,7 @@
             <div class="news-grid publication-grid">
               @for (noticia of noticiasFiltradas; track noticia.id) {
                 <a class="news-card publication-card" [routerLink]="['/noticias', noticia.id]">
-                  <app-portada-publicacion [imagen]="noticia.imagen" accion="Leer noticia" />
+                  <app-portada-publicacion [imagen]="noticia.imagen" accion="Leer noticia" iconoAccion="avanzar" />
                   <h3 class="publication-title">{{ noticia.titulo }}</h3>
                   <div class="publication-meta">
                     <span>{{ noticia.categoria }}</span>
@@ -168,7 +170,7 @@
             <div class="empty-state">
 
               <div class="empty-icon">
-                🔎
+                <app-icono nombre="buscar" />
               </div>
 
               <strong>
@@ -265,9 +267,9 @@
         </div>
 
         <div class="cta-decoration">
-          <span>🌱</span>
-          <span>📊</span>
-          <span>🐄</span>
+          <span><app-icono nombre="brote" /></span>
+          <span><app-icono nombre="estadisticas" /></span>
+          <span><app-icono nombre="ganado" /></span>
         </div>
 
       </div>

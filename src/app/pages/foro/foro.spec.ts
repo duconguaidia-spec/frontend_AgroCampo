@@ -75,7 +75,9 @@ describe('ForoComponent', () => {
     tema.click();
     fixture.detectChanges();
     expect(tema.getAttribute('aria-expanded')).toBe('false');
-    const enlaces = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.forum-safety a')];
+    const reglamento = vista.querySelector('.sidebar .topics + .forum-safety')!;
+    expect(reglamento.querySelector('h2')?.textContent).toBe('Reglamento del foro');
+    const enlaces = [...reglamento.querySelectorAll('a')];
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
       '/terminos-y-condiciones',
       '/ayuda-soporte',

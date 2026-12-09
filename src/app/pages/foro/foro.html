@@ -110,10 +110,6 @@
               </button>
             }
           </div>
-          <nav class="forum-safety" aria-label="Reglas y reportes del foro">
-            <a [routerLink]="rutaTerminos">Reglas de publicación</a>
-            <a routerLink="/ayuda-soporte">Reportar contenido</a>
-          </nav>
           @if (errorApi()) {
             <p role="alert">{{ errorApi() }}</p>
           }
@@ -165,14 +161,11 @@
                     <button
                       type="button"
                       [disabled]="guardando()"
+                      [attr.aria-pressed]="post.guardado"
                       (click)="alternarGuardado(post)"
                     >
-                      {{
-                        post.guardado
-                          ? '✓
-                    Guardado'
-                          : '⌑ Guardar'
-                      }}
+                      <span aria-hidden="true">{{ post.guardado ? '✓' : '⌑' }}</span>
+                      {{ post.guardado ? 'Guardado' : 'Guardar' }}
                     </button>
                     @if (auth.puedeGestionarContenido() && temaEditando !== post.id) {
                       <button
@@ -196,11 +189,11 @@
             <h2>⛅ Pronóstico agrícola</h2>
             <p>Bogotá, Cundinamarca</p>
             <div>
-              <span><b>HOY</b>⛅<small>20 °C</small></span
-              ><span><b>MAR</b>🌧<small>14 °C</small></span
-              ><span><b>MIÉ</b>🌤<small>16 °C</small></span
-              ><span><b>JUE</b>⛅<small>15 °C</small></span
-              ><span><b>VIE</b>☀<small>20 °C</small></span>
+              <span><b>HOY</b>⛅<small>20 °C</small></span>
+              <span><b>MAR</b>🌧️<small>14 °C</small></span>
+              <span><b>MIÉ</b>⛅<small>16 °C</small></span>
+              <span><b>JUE</b>⛅<small>15 °C</small></span>
+              <span><b>VIE</b>☀️<small>20 °C</small></span>
             </div>
           </section>
           <section class="side-card">
@@ -214,6 +207,11 @@
             <span>arroz</span><span>maíz</span><span>ganado bovino</span><span>fertilizantes</span
             ><span>plagas</span><span>drones agrícolas</span>
           </section>
+          <nav class="side-card forum-safety" aria-labelledby="forum-safety-title">
+            <h2 id="forum-safety-title">Reglamento del foro</h2>
+            <a class="rules-link" [routerLink]="rutaTerminos">Reglas de publicación</a>
+            <a class="report-link" routerLink="/ayuda-soporte">Reportar contenido</a>
+          </nav>
         </aside>
       </div>
     </section>

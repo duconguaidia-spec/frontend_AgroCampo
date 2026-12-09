@@ -24,9 +24,11 @@
 .hero {
   position: relative;
   min-height: 620px;
-  display: flex;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 32px;
   align-items: center;
-  padding: 80px clamp(24px, 7vw, 110px) 145px;
+  padding: 80px clamp(24px, 7vw, 110px) 28px;
   color: white;
   background:
     linear-gradient(
@@ -135,13 +137,10 @@
   backdrop-filter: blur(8px);
 }
 .hero-indicadores {
-  position: absolute;
+  position: relative;
   z-index: 5;
-  right: clamp(24px, 7vw, 110px);
-  bottom: 28px;
-  left: clamp(24px, 7vw, 110px);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   overflow: hidden;
   border: 1px solid rgba(110, 168, 234, .28);
   border-radius: 18px;
@@ -153,13 +152,24 @@
 .indicador {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 18px 22px;
+  gap: clamp(8px, 1vw, 13px);
+  padding: 18px clamp(12px, 1.5vw, 22px);
   border-right: 1px solid rgba(255, 255, 255, .09);
+  color: inherit;
+  text-decoration: none;
 }
 
 .indicador:last-child {
   border-right: none;
+}
+
+.indicador:hover {
+  background: rgba(66, 139, 238, .12);
+}
+
+.indicador:focus-visible {
+  outline: 2px solid #82b7ff;
+  outline-offset: -3px;
 }
 
 .indicador-icon,
@@ -171,17 +181,22 @@
 }
 
 .indicador-icon {
+  --detalle-icono: #54e4a0;
+  --tamano-icono: 26px;
   width: 48px;
   height: 48px;
-  border: 1px solid rgba(33, 196, 91, .65);
+  border: 1px solid rgba(33, 196, 91, .48);
   border-radius: 14px;
-  background: rgba(33, 196, 91, .10);
-  font-size: 1.3rem;
+  color: #b6f3ce;
+  background: linear-gradient(145deg, rgba(33, 196, 91, .17), rgba(33, 196, 91, .06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 
 .indicador-icon.azul {
-  border-color: rgba(66, 139, 238, .65);
-  background: rgba(66, 139, 238, .10);
+  --detalle-icono: #78b9ff;
+  border-color: rgba(86, 155, 250, .50);
+  color: #c6e0ff;
+  background: linear-gradient(145deg, rgba(66, 139, 238, .19), rgba(66, 139, 238, .06));
 }
 
 .indicador strong {
@@ -253,11 +268,14 @@
 }
 
 .destacado-icon {
+  --tamano-icono: 27px;
+  --detalle-icono: #17854e;
   width: 48px;
   height: 48px;
+  border: 1px solid #bde5ca;
   border-radius: 14px;
-  background: var(--verde);
-  font-size: 1.3rem;
+  color: #12603b;
+  background: linear-gradient(145deg, #f0fdf4, #d4f1df);
 }
 
 .intro-destacado strong {
@@ -340,6 +358,7 @@
 }
 
 .modulo-icon {
+  --tamano-icono: 29px;
   position: relative;
   z-index: 1;
   display: grid;
@@ -350,24 +369,18 @@
   border-radius: 16px;
 }
 
-.modulo-icon svg {
-  width: 27px;
-  height: 27px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .azul-icon {
-  color: var(--azul);
-  background: #e7f0ff;
+  --detalle-icono: #217bc2;
+  border: 1px solid #d2e3fc;
+  color: #174d92;
+  background: linear-gradient(145deg, #f4f8ff, #e0edff);
 }
 
 .verde-icon {
-  color: var(--verde-oscuro);
-  background: #e4f7e9;
+  --detalle-icono: #258f59;
+  border: 1px solid #cbe8d5;
+  color: #12603b;
+  background: linear-gradient(145deg, #f1fcf5, #dff4e6);
 }
 
 .modulo-numero {
@@ -603,6 +616,22 @@
 
 /* RESPONSIVE */
 @media (max-width: 1050px) {
+  .hero-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .indicador:nth-child(even) {
+    border-right: none;
+  }
+
+  .indicador:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, .09);
+  }
+
+  .indicador:last-child {
+    grid-column: 1 / -1;
+  }
+
   .modulos-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -615,9 +644,8 @@
 
 @media (max-width: 800px) {
   .hero {
-    min-height: 760px;
-    align-items: flex-start;
-    padding: 65px 24px 315px;
+    min-height: auto;
+    padding: 65px 24px 20px;
     background:
       linear-gradient(
         180deg,
@@ -630,17 +658,6 @@
 
   .hero h1 {
     font-size: 3rem;
-  }
-
-  .hero-indicadores {
-    right: 20px;
-    left: 20px;
-    bottom: 20px;
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .indicador:nth-child(2) {
-    border-right: none;
   }
 
   .indicador {
@@ -671,8 +688,7 @@
 
 @media (max-width: 560px) {
   .hero {
-    min-height: 830px;
-    padding: 55px 20px 365px;
+    padding: 55px 20px 20px;
   }
 
   .hero h1 {
@@ -694,11 +710,6 @@
 
   .indicador {
     border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, .09);
-  }
-
-  .indicador:last-child {
-    border-bottom: none;
   }
 
   .introduccion,

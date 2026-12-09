@@ -14,7 +14,7 @@
     <section class="section-panel" aria-label="Contenido agropecuario">
       <div class="section-panel-toolbar">
         <label class="section-panel-search">
-          <span aria-hidden="true">⌕</span>
+          <app-icono nombre="buscar" />
           <input
             type="search"
             placeholder="Buscar videos"
@@ -48,7 +48,7 @@
               (click)="cancelarFormulario()"
               aria-label="Cerrar formulario"
             >
-              ×
+              <app-icono nombre="cerrar" />
             </button>
           </div>
           <form class="video-form" (ngSubmit)="revisarVideo()">
@@ -121,7 +121,11 @@
                     [attr.aria-label]="'Ver video: ' + video.titulo"
                     (click)="abrirVideo(video.titulo, video.enlace, visorContenido)"
                   >
-                    <app-portada-publicacion [imagen]="video.imagen" [alternativa]="video.miniatura" accion="▶" />
+                    <app-portada-publicacion
+                      [imagen]="video.imagen"
+                      [alternativa]="video.miniatura"
+                      iconoAccion="reproducir"
+                    />
                     <span class="publication-title">{{ video.titulo }}</span>
                     <span class="publication-meta">{{ video.categoria }}</span>
                     @if (video.descripcion) {
@@ -138,14 +142,14 @@
 
         <aside class="sidebar">
           <section class="weather">
-            <h2>🌤️ Pronóstico agrícola</h2>
+            <h2><app-icono nombre="sol-nube" /> Pronóstico agrícola</h2>
             <p>Bogotá, Cundinamarca</p>
             <div>
-              <span><b>HOY</b>🌤️<small>18 °C</small></span
-              ><span><b>MAR</b>🌧️<small>14 °C</small></span
-              ><span><b>MIÉ</b>⛅<small>16 °C</small></span
-              ><span><b>JUE</b>🌦️<small>15 °C</small></span
-              ><span><b>VIE</b>☀️<small>20 °C</small></span>
+              <span><b>HOY</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>18 °C</small></span>
+              <span><b>MAR</b><app-icono nombre="lluvia" role="img" aria-label="Lluvia" /><small>14 °C</small></span>
+              <span><b>MIÉ</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>16 °C</small></span>
+              <span><b>JUE</b><app-icono nombre="sol-lluvia" role="img" aria-label="Lluvia con sol" /><small>15 °C</small></span>
+              <span><b>VIE</b><app-icono nombre="sol" role="img" aria-label="Soleado" /><small>20 °C</small></span>
             </div>
           </section>
           <section class="side-card experts">
@@ -218,7 +222,7 @@
     >
       <section class="confirmation-card">
         <h2 id="confirmar-video">Confirmar publicación</h2>
-        <app-portada-publicacion [imagen]="portadaVideoNuevo" accion="▶" />
+        <app-portada-publicacion [imagen]="portadaVideoNuevo" iconoAccion="reproducir" />
         <p>¿Deseas publicar el video “{{ nuevoVideo.titulo }}”?</p>
         <div>
           <button

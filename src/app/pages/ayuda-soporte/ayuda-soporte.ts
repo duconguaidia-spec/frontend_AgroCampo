@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
 import { ModulosService, mensajeApi } from '../../services/modulos';
 import { preguntasDeAyuda, tiposReporte } from './ayuda-soporte.datos';
@@ -12,7 +13,7 @@ interface PreguntaApi { id: number; pregunta: string; respuesta: string; activo:
 
 @Component({
   selector: 'app-ayuda-soporte',
-  imports: [FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [FormsModule, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './ayuda-soporte.html',
   styleUrl: './ayuda-soporte.css',
 })

@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { PortadaPublicacionComponent } from '../../shared/portada-publicacion/portada-publicacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
 import { CategoriaApi, ModulosService, NoticiaApi, mensajeApi } from '../../services/modulos';
 import { ImagenesService } from '../../services/imagenes';
@@ -24,7 +25,15 @@ interface Noticia {
 @Component({
   selector: 'app-noticias',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PortadaPublicacionComponent, SiteHeaderComponent, SiteFooterComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    PortadaPublicacionComponent,
+    SiteHeaderComponent,
+    SiteFooterComponent,
+    IconoComponent,
+  ],
   templateUrl: './noticias.html',
   styleUrl: './noticias.css',
 })

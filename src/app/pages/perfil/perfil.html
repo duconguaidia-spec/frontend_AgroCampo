@@ -31,7 +31,8 @@
                 @let seleccionado = borrador.intereses.includes(interes);
                 <button type="button" [class.selected]="seleccionado" [attr.aria-pressed]="seleccionado"
                   [disabled]="guardando()" (click)="alternarInteres(borrador, interes)">
-                  {{ seleccionado ? '✓ ' : '' }}{{ interes }}
+                  @if (seleccionado) { <app-icono nombre="confirmacion" /> }
+                  {{ interes }}
                 </button>
               }
             </div>
@@ -57,7 +58,7 @@
             <input #fotoInput type="file" accept="image/png,image/jpeg,image/gif" (change)="onFotoSeleccionada($event)" hidden />
             <p class="role-pill">{{ datos.rol }}</p>
             <h1>{{ datos.nombre }}<br />{{ datos.apellido }}</h1>
-            <p class="location">⌖ {{ datos.ubicacion }}</p>
+            <p class="location"><app-icono nombre="ubicacion" /> {{ datos.ubicacion }}</p>
             <div class="summary-note">
               <strong>Perfil AgroCampo</strong>
               <span>Actualiza tus datos e intereses para recibir contenido más relevante.</span>
@@ -79,7 +80,9 @@
 
   @if (mostrarModalFoto) {
     <div class="foto-modal-overlay" (click)="cerrarModalFoto()">
-      <button class="foto-modal-cerrar" (click)="cerrarModalFoto()">✕</button>
+      <button type="button" class="foto-modal-cerrar" (click)="cerrarModalFoto()" aria-label="Cerrar foto">
+        <app-icono nombre="cerrar" />
+      </button>
       <img [src]="perfil()?.foto" alt="Foto de perfil ampliada" class="foto-modal-img" (click)="$event.stopPropagation()" />
     </div>
   }

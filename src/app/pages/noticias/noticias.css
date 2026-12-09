@@ -457,7 +457,16 @@ h3 {
 }
 
 
+.section-panel-search app-icono {
+  --tamano-icono: 20px;
+  --detalle-icono: #228154;
+  color: var(--azul);
+}
+
 .empty-icon {
+  --tamano-icono: 28px;
+  --detalle-icono: #228154;
+  color: #16508d;
   display: grid;
 
   width: 60px;
@@ -567,6 +576,9 @@ h3 {
 
 
 .cta-decoration span {
+  --tamano-icono: 28px;
+  --detalle-icono: #65dfa3;
+  color: #bbdcff;
   display: grid;
 
   width: 58px;
@@ -745,7 +757,7 @@ h3 {
 }
 .form-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .form-heading h2 { margin: 4px 0 20px; color: var(--azul-oscuro); }
-.close-form { border: 0; background: transparent; color: #526174; font-size: 1.8rem; cursor: pointer; }
+.close-form { --tamano-icono: 21px; border: 0; background: transparent; color: #526174; cursor: pointer; }
 .news-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .news-form label { display: grid; gap: 7px; color: #526174; font-size: .82rem; font-weight: 800; }
 .news-form input, .news-form select, .news-form textarea { width: 100%; border: 1px solid #dce5df; border-radius: 9px; padding: 11px; color: var(--texto); background: #fbfdfb; font: inherit; }

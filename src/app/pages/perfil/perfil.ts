@@ -3,6 +3,7 @@ import { EMPTY, catchError, finalize, switchMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService, PerfilCuenta } from '../../services/autenticacion';
 import { ImagenesService } from '../../services/imagenes';
 import { mensajeApi } from '../../services/modulos';
@@ -10,7 +11,7 @@ import { mensajeApi } from '../../services/modulos';
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [FormsModule, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })

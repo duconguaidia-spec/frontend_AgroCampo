@@ -69,24 +69,9 @@
   outline: 2px solid #128c43;
   outline-offset: 3px;
 }
-.search > span {
-  position: relative;
-  flex: 0 0 13px;
-  height: 13px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  color: #128c43;
-}
-.search > span::after {
-  position: absolute;
-  right: -5px;
-  bottom: -3px;
-  width: 6px;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  content: '';
-  transform: rotate(45deg);
+.search app-icono {
+  --tamano-icono: 19px;
+  color: #16508d;
 }
 .search input {
   width: 100%;

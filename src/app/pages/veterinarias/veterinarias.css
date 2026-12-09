@@ -174,13 +174,18 @@
   box-shadow: 0 10px 25px rgba(3, 21, 46, 0.08);
 }
 .vet-logo {
+  --tamano-icono: 24px;
   display: grid;
   width: 46px;
   height: 46px;
   place-items: center;
   border-radius: 13px;
   color: #fff;
-  font-weight: 900;
+}
+
+.filters label app-icono,
+.vet-info p app-icono {
+  color: #16508d;
 }
 .vet-info h3 {
   margin: 0 0 4px;
