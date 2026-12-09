@@ -83,33 +83,37 @@ describe('HomeComponent', () => {
   });
 
   it('debería mostrar la marca "AgroCampo" en el navbar', () => {
-    const marca = fixture.debugElement.query(By.css('.navbar-nombre'));
+    const marca = fixture.debugElement.query(By.css('app-site-header .brand-text'));
     expect(marca.nativeElement.textContent).toContain('AgroCampo');
   });
 
-  it('debería mostrar los 5 enlaces del menú de navegación', () => {
-    const links = fixture.debugElement.queryAll(By.css('.navbar-links a'));
-    expect(links.length).toBe(5);
+  it('debería mostrar los enlaces del menú de navegación', () => {
+    const links = fixture.debugElement.queryAll(By.css('app-site-header .main-navigation a'));
+    expect(links.map((link) => link.nativeElement.textContent.trim())).toEqual([
+      'Inicio', 'Estadísticas', 'Veterinarias', 'Noticias', 'Foro', 'Contenido',
+    ]);
   });
 
   it('debería mostrar el título principal del hero', () => {
-    const titulo = fixture.debugElement.query(By.css('.hero-titulo'));
+    const titulo = fixture.debugElement.query(By.css('.hero h1'));
     expect(titulo.nativeElement.textContent).toContain('Plataforma integral');
   });
 
   it('debería mostrar el título "Todo lo que necesitas..."', () => {
-    const titulo = fixture.debugElement.query(By.css('.caracteristicas-titulo'));
-    expect(titulo.nativeElement.textContent).toContain('Todo lo que necesitas para el sector agropecuario');
+    const titulo = fixture.debugElement.query(By.css('.modulos h2'));
+    expect(titulo.nativeElement.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      'Todo lo que necesitas para el sector agropecuario',
+    );
   });
 
   it('debería renderizar las 4 tarjetas de características', () => {
-    const cards = fixture.debugElement.queryAll(By.css('.caracteristica-card'));
+    const cards = fixture.debugElement.queryAll(By.css('.modulo-card'));
     expect(cards.length).toBe(4);
   });
 
-  it('debería mostrar el título "¿Quién puede usar AgroCampo?"', () => {
+  it('debería mostrar el título de los perfiles de usuario', () => {
     const titulo = fixture.debugElement.query(By.css('.perfiles h2'));
-    expect(titulo.nativeElement.textContent).toContain('¿Quién puede usar AgroCampo?');
+    expect(titulo.nativeElement.textContent).toContain('Una plataforma para todos');
   });
 
   it('debería renderizar las 3 tarjetas de perfiles de usuario', () => {
@@ -118,7 +122,7 @@ describe('HomeComponent', () => {
   });
 
   it('debería mostrar el pie de página con AgroCampo', () => {
-    const footer = fixture.debugElement.query(By.css('.footer-inferior p'));
+    const footer = fixture.debugElement.query(By.css('app-site-footer .footer-brand'));
     expect(footer.nativeElement.textContent).toContain('AgroCampo');
   });
 });
