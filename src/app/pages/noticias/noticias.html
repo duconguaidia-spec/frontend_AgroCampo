@@ -11,32 +11,61 @@
         <p class="section-hero-description">
           Mantente informado con las últimas noticias y novedades del sector agropecuario.
         </p>
+
+        @if (autenticacion.esAdministrador()) {
+        <button class="add-news-button" type="button" [disabled]="ocupado()" (click)="abrirFormulario()">Agregar noticia</button>
+        }
+
       </div>
     </section>
 
-    <section class="section-panel" aria-label="Buscar y consultar noticias">
-      <div class="section-panel-toolbar">
-        <label class="section-panel-search">
-          <app-icono nombre="buscar" />
-          <input
-            type="search"
-            placeholder="Buscar noticias…"
-            aria-label="Buscar noticias"
-            [value]="termino"
-            (input)="actualizarBusqueda($event)"
-          />
-        </label>
-        @if (autenticacion.esAdministrador()) {
-          <button
-            class="section-panel-action"
-            type="button"
-            [attr.aria-expanded]="formularioVisible"
-            (click)="abrirFormulario()"
-          >
-            Agregar noticia
-          </button>
-        }
+    @if (formularioVisible && autenticacion.esAdministrador()) {
+    <section class="news-form-shell shell" aria-labelledby="titulo-formulario-noticia">
+      <div class="form-heading">
+        <div><p class="section-eyebrow">Administración</p><h2 id="titulo-formulario-noticia">{{ editando ? 'Editar noticia' : 'Agregar noticia' }}</h2></div>
+        <button type="button" class="close-form" [disabled]="ocupado()" (click)="cancelarFormulario()" aria-label="Cerrar formulario">×</button>
       </div>
+      <form class="news-form" (ngSubmit)="guardarNoticia()">
+        <label>Título<input #tituloNoticia [(ngModel)]="formulario.titulo" name="titulo" maxlength="240" required [disabled]="guardando()" /></label>
+        <label>Categoría
+          <select [(ngModel)]="formulario.categoriaId" name="categoria" [disabled]="guardando()">
+            <option [ngValue]="null" [disabled]="!editando">{{ editando ? 'Conservar categoría actual' : 'Selecciona una categoría' }}</option>
+            @for (categoria of catalogo; track categoria.id) { <option [ngValue]="categoria.id">{{ categoria.nombre }}</option> }
+          </select>
+        </label>
+        <label>Fecha<input [(ngModel)]="formulario.fecha" name="fecha" type="date" [required]="!editando || !!editando.publicada_en" [disabled]="guardando()" /></label>
+        <label>Fuente<input [(ngModel)]="formulario.fuente" name="fuente" maxlength="240" [required]="!editando" [disabled]="guardando()" /></label>
+        <label class="form-full">{{ editando ? 'Resumen' : 'Descripción' }}<textarea [(ngModel)]="formulario.resumen" name="resumen" rows="4" required [disabled]="guardando()"></textarea></label>
+        @if (editando) {
+          <label class="form-full">Contenido de la noticia
+            <textarea [(ngModel)]="formulario.cuerpo" name="cuerpo" rows="6" [disabled]="guardando()"></textarea>
+          </label>
+        }
+        <label class="form-full">Imagen<input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="ocupado()" (change)="cargarImagen($event)" /></label>
+        @if (subiendo()) { <p role="status">Subiendo imagen…</p> }
+        @if (formulario.imagen) { <img class="form-preview" [src]="formulario.imagen" alt="Vista previa de la noticia" /> }
+        @if (mensajeFormulario) { <p class="form-error" role="alert">{{ mensajeFormulario }}</p> }
+        <div class="form-actions">
+          <button type="button" class="secondary-button" [disabled]="ocupado()" (click)="cancelarFormulario()">Cancelar</button>
+          <button type="submit" class="submit-news" [disabled]="ocupado()">{{ guardando() ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Publicar noticia') }}</button>
+        </div>
+      </form>
+    </section>
+    }
+
+
+    <!-- =====================================================
+         CONTENIDO PRINCIPAL
+    ====================================================== -->
+
+    <section class="news-layout shell">
+
+
+      <!-- =================================================
+           FILTROS
+      ================================================== -->
+
+      <aside class="filter-panel">
 
       @if (formularioVisible && autenticacion.esAdministrador()) {
         <section class="news-form-shell" aria-labelledby="agregar-noticia">
@@ -115,72 +144,41 @@
              NOTICIAS
         ================================================== -->
 
-        <section class="news-content">
+        @if (mensajeGestion()) { <p class="news-status" role="status">{{ mensajeGestion() }}</p> }
+
+        @if (noticiasFiltradas.length) {
+
+          <div class="news-grid">
 
 
-          <!-- ENCABEZADO -->
-
-          <div class="content-heading">
-
-            <div>
-
-              <p class="section-eyebrow">
-                ACTUALIDAD AGROPECUARIA
-              </p>
-
-              <h2>
-                Últimas noticias
-              </h2>
-
-            </div>
-
-            <span class="results">
-              {{ noticiasFiltradas.length }}
-              {{ noticiasFiltradas.length === 1 ? 'resultado' : 'resultados' }}
-            </span>
-
-          </div>
-
-
-          <!-- =================================================
-               TARJETAS
-          ================================================== -->
-
-          @if (noticiasFiltradas.length) {
-
-            <div class="news-grid publication-grid">
-              @for (noticia of noticiasFiltradas; track noticia.id) {
-                <a class="news-card publication-card" [routerLink]="['/noticias', noticia.id]">
-                  <app-portada-publicacion [imagen]="noticia.imagen" accion="Leer noticia" iconoAccion="avanzar" />
-                  <h3 class="publication-title">{{ noticia.titulo }}</h3>
-                  <div class="publication-meta">
-                    <span>{{ noticia.categoria }}</span>
-                    @if (noticia.fecha) { <time>{{ noticia.fecha }}</time> }
-                    @if (noticia.fuente) { <span>{{ noticia.fuente }}</span> }
+              <article class="news-card">
+                <a class="news-card-link" [routerLink]="['/noticias', noticia.id]">
+                  <div class="news-image">
+                    <img [src]="noticia.imagen_url || 'assets/images/campo_verde.jpg'" [alt]="'Imagen de ' + noticia.titulo" />
+                    <span class="category-badge">{{ noticia.categoria }}</span>
                   </div>
-                  <p class="publication-excerpt">{{ noticia.resumen }}</p>
+                  <div class="news-copy">
+                    <time>{{ noticia.fecha }}</time>
+                    <small class="news-source">Fuente: {{ noticia.fuente }}</small>
+                    <h3>{{ noticia.titulo }}</h3>
+                    <p>{{ noticia.resumen }}</p>
+                    <span class="read-more">Leer noticia <strong>→</strong></span>
+                  </div>
                 </a>
-              }
-            </div>
-
-          }
-
-          @else {
-
-            <div class="empty-state">
-
-              <div class="empty-icon">
-                <app-icono nombre="buscar" />
-              </div>
-
-              <strong>
-                No encontramos noticias
-              </strong>
-
-              <span>
-                Prueba con otra palabra o selecciona
-                una categoría diferente.
-              </span>
+                @if (autenticacion.esAdministrador()) {
+                  <div class="news-card-actions">
+                    <button type="button" class="secondary-button" [attr.aria-label]="'Editar ' + noticia.titulo"
+                      [disabled]="ocupado()" (click)="abrirFormulario(noticia)">Editar</button>
+                    <button type="button" class="secondary-button delete-news" [attr.aria-label]="'Eliminar ' + noticia.titulo"
+                      [disabled]="ocupado()" (click)="eliminarNoticia(noticia)">
+                      {{ eliminando() === noticia.id ? 'Eliminando…' : 'Eliminar' }}
+                    </button>
+                    @if (errorEliminacion(); as error) {
+                      @if (error.id === noticia.id) { <p class="form-error" role="alert">{{ error.mensaje }}</p> }
+                    }
+                  </div>
+                }
+              </article>
 
             </div>
 
@@ -210,10 +208,10 @@
 
           <ol>
 
-            @for (
-              noticia of noticias.slice(0, 5);
-              track noticia.id
-            ) {
+          @for (
+            noticia of noticias().slice(0, 5);
+            track noticia.id
+          ) {
 
               <li>
 

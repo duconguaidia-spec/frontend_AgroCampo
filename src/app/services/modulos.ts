@@ -46,4 +46,8 @@ export class ModulosService {
   actualizar<T>(recurso: string, id: number, datos: object): Observable<T> {
     return this.http.put<{ data: T }>(`${this.base}/${recurso}/${id}`, datos).pipe(timeout(12000), map(({ data }) => data));
   }
+
+  eliminar(recurso: string, id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${recurso}/${id}`).pipe(timeout(12000));
+  }
 }

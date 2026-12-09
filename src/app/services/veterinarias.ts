@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, map, tap, throwError, timeout } from 'rxjs';
+import { Observable, TimeoutError, catchError, map, tap, throwError, timeout } from 'rxjs';
 
 export interface ProductoVeterinaria {
   id: number;
@@ -22,8 +22,8 @@ export interface Veterinaria {
   descripcion: string;
   horarios: string;
   color: string;
-  latitud?: number;
-  longitud?: number;
+  latitud?: number | null;
+  longitud?: number | null;
   productos: ProductoVeterinaria[];
 }
 
@@ -42,6 +42,8 @@ export interface NuevaVeterinaria {
   departamento?: string;
   telefono: string;
   horario_atencion: string;
+  latitud?: number;
+  longitud?: number;
   productos: NuevoProductoVeterinaria[];
   servicios?: { nombre: string; descripcion?: string; precio: number }[];
 }
@@ -74,6 +76,12 @@ interface Respuesta<T> {
 
 const URL_VETERINARIAS = '/api/v1/veterinarias';
 const COLORES = ['#2a8b5a', '#2672ad', '#a66d38', '#7b5aa7'];
+
+export function posicionVeterinaria(latitud?: number | null, longitud?: number | null): { lat: number; lng: number } | null {
+  if (latitud == null || longitud == null || !Number.isFinite(latitud) || !Number.isFinite(longitud)
+    || Math.abs(latitud) > 90 || Math.abs(longitud) > 180) return null;
+  return { lat: latitud, lng: longitud };
+}
 
 @Injectable({ providedIn: 'root' })
 export class VeterinariasService {
@@ -146,6 +154,16 @@ export class VeterinariasService {
 
   crear(datos: NuevaVeterinaria): Observable<Veterinaria> {
     return this.http.post<Respuesta<{ veterinaria: VeterinariaApi; productos: { id: number; nombre: string; descripcion?: string; imagen_url?: string; precio?: number }[]; servicios?: { nombre: string }[] }>>(URL_VETERINARIAS, datos).pipe(
+      timeout({ first: 30000 }),
+      catchError((error) => throwError(() => {
+        if (error instanceof TimeoutError) {
+          return new Error('El servidor tardó demasiado en responder. Revisa el directorio antes de volver a guardar.');
+        }
+        if (error.status === 0) {
+          return new Error('Se perdió la conexión con el servidor. Revisa el directorio antes de volver a guardar.');
+        }
+        return error;
+      })),
       map((respuesta) => {
         if (!respuesta.success || !respuesta.data?.veterinaria) {
           throw new Error(respuesta.message || 'El MID no confirmó el registro de la veterinaria.');
@@ -165,13 +183,15 @@ export class VeterinariasService {
     );
   }
 
-  actualizar(id: string, cambios: Pick<Veterinaria, 'nombre' | 'descripcion' | 'direccion' | 'telefono' | 'horarios'>): Observable<void> {
+  actualizar(id: string, cambios: Pick<Veterinaria, 'nombre' | 'descripcion' | 'direccion' | 'telefono' | 'horarios' | 'latitud' | 'longitud'>): Observable<void> {
     return this.http.put<Respuesta<unknown>>(`${URL_VETERINARIAS}/${encodeURIComponent(id)}`, {
       nombre: cambios.nombre,
       descripcion: cambios.descripcion,
       direccion: cambios.direccion,
       telefono: cambios.telefono,
       horario_atencion: cambios.horarios,
+      latitud: cambios.latitud,
+      longitud: cambios.longitud,
     }).pipe(
       map((respuesta) => {
         if (!respuesta.success) throw new Error(respuesta.message || 'No fue posible actualizar la veterinaria.');
@@ -228,7 +248,7 @@ export class VeterinariasService {
       telefono: item.telefono,
       direccion: item.direccion,
       descripcion: item.descripcion ?? '',
-      horarios: item.horario_atencion ?? 'Consultar horarios',
+      horarios: item.horario_atencion ?? '',
       color: COLORES[indice % COLORES.length],
       latitud: item.latitud ?? undefined,
       longitud: item.longitud ?? undefined,

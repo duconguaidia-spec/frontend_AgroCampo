@@ -1,27 +1,30 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { IconoComponent } from '../../shared/icono';
+import { Router, RouterLink } from '@angular/router';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
-import { VeterinariasService } from '../../services/veterinarias';
+import { posicionVeterinaria, VeterinariasService } from '../../services/veterinarias';
 
 interface ProductoServicio {
   id: number;
   nombre: string;
   descripcion?: string;
   imagen?: string;
-  tipo: 'bravecto' | 'nexgard' | 'custom';
+}
+
+interface FranjaAtencion {
+  dias: boolean[];
+  apertura: string;
+  cierre: string;
 }
 
 @Component({
   selector: 'app-agregar-veterinaria',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
+    RouterLink,
     SiteHeaderComponent,
     SiteFooterComponent,
     IconoComponent,
@@ -33,7 +36,10 @@ export class AgregarVeterinariaComponent {
   // Campos del formulario
   nombre = '';
   ubicacion = '';
-  horarios = '';
+  latitud: number | null = null;
+  longitud: number | null = null;
+  readonly diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  franjas: FranjaAtencion[] = [];
   telefono = '';
   descripcion = '';
   especialidad = '';
@@ -46,12 +52,10 @@ export class AgregarVeterinariaComponent {
   // Estado de feedback
   mensajeExito = '';
   mostrarModal = false;
-  private veterinariaRegistradaId = '';
+  veterinariaRegistradaId = '';
   guardando = false;
   subiendoImagen = false;
   mensajeError = '';
-
-  @ViewChild('tituloProducto') private tituloProducto?: ElementRef<HTMLInputElement>;
 
   productos = signal<ProductoServicio[]>([]);
 
@@ -60,9 +64,17 @@ export class AgregarVeterinariaComponent {
   private readonly veterinariasService = inject(VeterinariasService);
 
   abrirGoogleMaps(): void {
-    const query = this.ubicacion.trim() || 'Veterinarias Casanare';
+    const query = [this.ubicacion.trim(), this.ciudad.trim()].filter(Boolean).join(', ') || 'Veterinarias Casanare';
     const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  agregarFranja(): void {
+    this.franjas.push({ dias: this.diasSemana.map(() => false), apertura: '', cierre: '' });
+  }
+
+  quitarFranja(indice: number): void {
+    this.franjas.splice(indice, 1);
   }
 
   onImageSelected(event: Event): void {
@@ -86,7 +98,7 @@ export class AgregarVeterinariaComponent {
   }
 
   agregarProducto(): void {
-    if (this.subiendoImagen) return;
+    if (this.subiendoImagen || this.guardando) return;
     const titulo = this.nuevoTitulo.trim();
     if (!titulo) {
       alert('Por favor escribe el título del producto antes de agregarlo.');
@@ -98,7 +110,6 @@ export class AgregarVeterinariaComponent {
       nombre: titulo,
       descripcion: this.nuevaDescripcion.trim(),
       imagen: this.nuevaImagen || undefined,
-      tipo: 'custom',
     };
 
     this.productos.update((items) => [...items, nuevo]);
@@ -109,19 +120,32 @@ export class AgregarVeterinariaComponent {
     this.nuevaImagen = null;
   }
 
-  prepararNuevoProducto(): void {
-    this.tituloProducto?.nativeElement.focus();
-  }
-
   eliminarProducto(id: number): void {
     this.productos.update((items) => items.filter((p) => p.id !== id));
   }
 
   guardarVeterinaria(): void {
-    if (this.guardando || this.subiendoImagen) return;
+    if (this.guardando || this.subiendoImagen || this.veterinariaRegistradaId) return;
     if (!this.nombre.trim() || !this.ubicacion.trim() || !this.ciudad.trim() || !this.telefono.trim()) {
       this.mensajeError = 'Completa el nombre, la dirección, la ciudad y el teléfono.';
       return;
+    }
+    const posicion = posicionVeterinaria(this.latitud, this.longitud);
+    if ((this.latitud !== null || this.longitud !== null) && !posicion) {
+      this.mensajeError = 'Ingresa latitud entre −90 y 90 y longitud entre −180 y 180, o deja ambos campos vacíos.';
+      return;
+    }
+
+    const horarios: string[] = [];
+    for (const [indice, franja] of this.franjas.entries()) {
+      const dias = this.diasSemana.filter((_, dia) => franja.dias[dia]);
+      if (!dias.length || !franja.apertura || !franja.cierre || franja.apertura === franja.cierre) {
+        this.mensajeError = `En el horario ${indice + 1}, elige al menos un día y dos horas distintas.`;
+        return;
+      }
+      const diasAtencion = dias.length === this.diasSemana.length ? 'Todos los días' : dias.join(', ');
+      const diaSiguiente = franja.cierre < franja.apertura ? ' (día siguiente)' : '';
+      horarios.push(`${diasAtencion} · ${franja.apertura}–${franja.cierre}${diaSiguiente}`);
     }
 
     this.guardando = true;
@@ -132,23 +156,30 @@ export class AgregarVeterinariaComponent {
       direccion: this.ubicacion.trim(),
       ciudad: this.ciudad.trim(),
       telefono: this.telefono.trim(),
-      horario_atencion: this.horarios.trim(),
+      horario_atencion: horarios.join('\n'),
+      latitud: posicion?.lat,
+      longitud: posicion?.lng,
       productos: this.productos().map((producto) => ({
         nombre: producto.nombre.trim(),
         descripcion: producto.descripcion?.trim(),
         imagen_url: producto.imagen,
         precio: 0,
       })),
-    }).subscribe({
+    }).pipe(finalize(() => {
+      this.guardando = false;
+      this.changeDetector.markForCheck();
+    })).subscribe({
       next: (veterinaria) => {
-        this.guardando = false;
         this.veterinariaRegistradaId = veterinaria.id;
         this.mensajeExito = `¡La veterinaria "${veterinaria.nombre}" se ha registrado con éxito!`;
         this.mostrarModal = true;
       },
-      error: (error: { error?: { message?: string }; message?: string }) => {
-        this.guardando = false;
-        this.mensajeError = error.error?.message || error.message || 'No fue posible registrar la veterinaria en el MID.';
+      error: (error: { error?: { message?: string; data?: { veterinaria?: { id: number } } }; message?: string }) => {
+        const idGuardado = error.error?.data?.veterinaria?.id;
+        if (idGuardado && idGuardado > 0) {
+          this.veterinariaRegistradaId = String(idGuardado);
+        }
+        this.mensajeError = error.error?.message || error.message || 'No fue posible guardar la veterinaria.';
       },
     });
   }

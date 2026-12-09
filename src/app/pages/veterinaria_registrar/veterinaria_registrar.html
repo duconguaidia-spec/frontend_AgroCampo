@@ -1,262 +1,172 @@
 <div class="vet-register-page">
   <app-site-header />
 
-  <main class="page-main">
-    <!-- Hero / Header Section with Store Background -->
-    <section class="store-hero">
-      <div class="hero-overlay"></div>
-      <div class="shell hero-container">
-        <!-- Name of Veterinary row -->
-        <div class="vet-name-row">
-          <label class="vet-name-label" for="nombre-vet">Nombre de veterinaria:</label>
-          <input
-            id="nombre-vet"
-            type="text"
-            class="pill-input hero-pill-input"
-            [(ngModel)]="nombre"
-            placeholder="Escribe el nombre de la veterinaria"
-            autocomplete="off"
-          />
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Main Content Body with Veterinary Store Background -->
-    <section class="content-body">
-      <div class="shell">
-        <!-- 3 Info Cards Grid -->
-        <div class="info-cards-grid">
-          <!-- Card 1: Ubicación -->
-          <article class="info-card">
-            <div class="card-icon-wrapper pin-icon">
-              <app-icono nombre="ubicacion" />
-            </div>
-            <div class="card-body">
-              <h3 class="card-title">Ubicación:</h3>
-              <input
-                type="text"
-                class="pill-input card-input"
-                [(ngModel)]="ubicacion"
-                placeholder="Escribe la ubicacion"
-              />
-              <button
-                type="button"
-                class="btn-maps"
-                (click)="abrirGoogleMaps()"
-              >
-                ABRIR EN GOOGLE MAPS
-              </button>
-            </div>
-          </article>
-
-          <article class="info-card">
-            <div class="card-icon-wrapper pin-icon"><app-icono nombre="ciudad" /></div>
-            <div class="card-body">
-              <h3 class="card-title">Ciudad:</h3>
-              <input type="text" class="pill-input card-input" [(ngModel)]="ciudad" placeholder="Escribe la ciudad" />
-            </div>
-          </article>
-
-          <!-- Card 2: Horarios -->
-          <article class="info-card">
-            <div class="card-icon-wrapper clock-icon">
-              <app-icono nombre="reloj" />
-            </div>
-            <div class="card-body">
-              <h3 class="card-title">Horarios:</h3>
-              <input
-                type="text"
-                class="pill-input card-input"
-                [(ngModel)]="horarios"
-                placeholder="Escribe los horarios de atencion"
-              />
-            </div>
-          </article>
-
-          <!-- Card 3: Teléfono -->
-          <article class="info-card">
-            <div class="card-icon-wrapper phone-icon">
-              <app-icono nombre="telefono" />
-            </div>
-            <div class="card-body">
-              <h3 class="card-title">Teléfono:</h3>
-              <input
-                type="tel"
-                class="pill-input card-input"
-                [(ngModel)]="telefono"
-                placeholder="Escribe el numero de telefono"
-              />
-            </div>
-          </article>
-        </div>
-
-        <!-- Middle Long Inputs: Descripcion & Especialidad -->
-        <div class="long-inputs-section">
-          <div class="input-line-row">
-            <label class="section-label" for="vet-desc">Descripcion:</label>
-            <input
-              id="vet-desc"
-              type="text"
-              class="pill-input wide-pill-input"
-              [(ngModel)]="descripcion"
-              placeholder="Escribe Una descripcion de tu veterinaria"
-            />
+  <main>
+    <form (ngSubmit)="guardarVeterinaria()" aria-labelledby="registro-titulo">
+      <fieldset class="registro-campos" [disabled]="guardando || !!veterinariaRegistradaId">
+        <section class="store-hero">
+          <div class="shell">
+            <a class="back-link" routerLink="/veterinarias">← Volver al directorio</a>
+            <h1 id="registro-titulo">Registrar veterinaria</h1>
+            <label class="field clinic-name">
+              Nombre de la veterinaria
+              <input name="nombre" [(ngModel)]="nombre" required autocomplete="organization" />
+            </label>
           </div>
+        </section>
 
-          <div class="input-line-row">
-            <label class="section-label" for="vet-espec">Especialidad:</label>
-            <input
-              id="vet-espec"
-              type="text"
-              class="pill-input wide-pill-input specialty-input"
-              [(ngModel)]="especialidad"
-              placeholder="Escribe la especialidad de la veterinaria"
-            />
-          </div>
-        </div>
-
-        <!-- Products and Services Section -->
-        <div class="products-section-layout">
-          <!-- Title on Left -->
-          <div class="products-heading">
-            <h2>Nuestros Productos<br />Y Servicios</h2>
-          </div>
-
-          <!-- Product Cards Grid -->
-          <div class="products-grid">
-            @for (prod of productos(); track prod.id) {
-              <article class="product-item-card">
-                @if (prod.tipo === 'custom') {
-                  <button
-                    type="button"
-                    class="btn-delete-prod"
-                    (click)="eliminarProducto(prod.id)"
-                    title="Eliminar producto"
-                    aria-label="Eliminar producto"
-                  >
-                    <app-icono nombre="cerrar" />
-                  </button>
-                }
-
-                <div class="product-visual-box" [class]="'prod-style-' + prod.tipo">
-                  @if (prod.imagen) {
-                    <img [src]="prod.imagen" [alt]="prod.nombre" class="custom-prod-img" />
-                  } @else if (prod.tipo === 'bravecto') {
-                    <div class="mock-bravecto-box">
-                      <div class="bravecto-top-tag">BRAVECTO</div>
-                      <div class="bravecto-circle-dog"><app-icono nombre="perro" /></div>
-                      <div class="bravecto-bottom-bar"></div>
-                    </div>
-                  } @else if (prod.tipo === 'nexgard') {
-                    <div class="mock-nexgard-box">
-                      <div class="nexgard-header">NexGard<br/><small>SPECTRA</small></div>
-                      <div class="nexgard-inner"><app-icono nombre="perro" /></div>
-                    </div>
-                  } @else {
-                    <div class="mock-default-box">
-                      <app-icono nombre="paquete" />
-                    </div>
-                  }
-                </div>
-
-                <div class="product-caption">
-                  <h4>{{ prod.nombre }}</h4>
-                </div>
-              </article>
-            }
-
-            <!-- Add New Product Interactive Button Card -->
-            <article class="product-item-card add-product-card" (click)="prepararNuevoProducto()" tabindex="0" role="button" (keydown.enter)="prepararNuevoProducto()" aria-label="Agregar un nuevo producto">
-              <div class="add-product-inner">
-                <span class="add-title">Nuevo producto</span>
-                <span class="add-plus-symbol"><app-icono nombre="mas" /></span>
+        <div class="shell content-body">
+          <div class="info-cards-grid">
+            <section class="info-card" aria-labelledby="ubicacion-titulo">
+              <h2 id="ubicacion-titulo">Ubicación</h2>
+              <label class="field">
+                Dirección
+                <input name="ubicacion" [(ngModel)]="ubicacion" required autocomplete="street-address" />
+              </label>
+              <label class="field">
+                Ciudad
+                <input name="ciudad" [(ngModel)]="ciudad" required autocomplete="address-level2" />
+              </label>
+              <button type="button" class="secondary-button" (click)="abrirGoogleMaps()">Abrir en Google Maps</button>
+              <div class="field-pair">
+                <label class="field">
+                  Latitud (opcional)
+                  <input type="number" name="latitud" step="any" [(ngModel)]="latitud" />
+                </label>
+                <label class="field">
+                  Longitud (opcional)
+                  <input type="number" name="longitud" step="any" [(ngModel)]="longitud" />
+                </label>
               </div>
-            </article>
+              <small>Para aparecer en el mapa, copia las dos coordenadas desde Google Maps.</small>
+            </section>
 
-            <!-- Product Form Card on Right -->
-            <article class="product-item-card product-form-card">
-              <label class="upload-image-box" for="product-file-input">
-                @if (nuevaImagen) {
-                  <img [src]="nuevaImagen" alt="Vista previa" class="preview-img" />
-                } @else {
-                  <span class="upload-text">Imagen del producto</span>
-                  <span class="upload-hint"><app-icono nombre="carpeta" /> Clic para subir</span>
-                }
-                <input
-                  id="product-file-input"
-                  type="file"
-                  [disabled]="subiendoImagen || guardando"
-                  accept="image/png,image/jpeg,image/gif"
-                  (change)="onImageSelected($event)"
-                  style="display: none;"
-                />
+            <section class="info-card" aria-labelledby="contacto-titulo">
+              <h2 id="contacto-titulo">Contacto y atención</h2>
+              <label class="field">
+                Teléfono
+                <input type="tel" name="telefono" [(ngModel)]="telefono" required autocomplete="tel" />
               </label>
 
-              <div class="product-fields-group">
-                <div class="prod-input-row">
-                  <label class="prod-label" for="prod-title">Titulo del producto:</label>
-                  <input
-                    id="prod-title"
-                    type="text"
-                    class="pill-input prod-pill-input"
-                    [(ngModel)]="nuevoTitulo"
-                    #tituloProducto
-                    placeholder="Escribe el título"
-                  />
-                </div>
-
-                <div class="prod-input-row">
-                  <label class="prod-label" for="prod-desc">Descripción:</label>
-                  <input
-                    id="prod-desc"
-                    type="text"
-                    class="pill-input prod-pill-input"
-                    [(ngModel)]="nuevaDescripcion"
-                    placeholder="Escribe la descripción"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  class="btn-add-inline"
-                  (click)="agregarProducto()"
-                >
-                  + Agregar a la lista
-                </button>
+              <div class="schedule" aria-labelledby="horarios-titulo">
+                <h3 id="horarios-titulo">Horarios de atención <small>(opcional)</small></h3>
+                @if (franjas.length) {
+                  <p>Selecciona los días que comparten el horario. Agrega otro para jornadas diferentes o partidas.</p>
+                }
+                @for (franja of franjas; track franja; let indice = $index) {
+                  <fieldset class="schedule-block">
+                    <legend>Horario {{ indice + 1 }}</legend>
+                    <div class="schedule-days">
+                      @for (dia of diasSemana; track dia; let indiceDia = $index) {
+                        <label>
+                          <input type="checkbox" [(ngModel)]="franja.dias[indiceDia]" [ngModelOptions]="{ standalone: true }" />
+                          <span>{{ dia }}</span>
+                        </label>
+                      }
+                    </div>
+                    <div class="field-pair">
+                      <label class="field">
+                        Apertura
+                        <input type="time" [(ngModel)]="franja.apertura" [ngModelOptions]="{ standalone: true }" />
+                      </label>
+                      <label class="field">
+                        Cierre
+                        <input type="time" [(ngModel)]="franja.cierre" [ngModelOptions]="{ standalone: true }" />
+                      </label>
+                    </div>
+                    @if (franja.apertura && franja.cierre && franja.cierre < franja.apertura) {
+                      <small>El cierre será al día siguiente.</small>
+                    }
+                    <button type="button" class="remove-button" (click)="quitarFranja(indice)" [attr.aria-label]="'Quitar horario ' + (indice + 1)">Quitar horario</button>
+                  </fieldset>
+                }
+                <button type="button" class="secondary-button" (click)="agregarFranja()">+ Agregar horario</button>
               </div>
-            </article>
+            </section>
           </div>
-        </div>
 
-        <!-- Bottom Action Button (Siguiente) -->
-        <div class="actions-bottom-row">
-          @if (subiendoImagen) { <p role="status">Subiendo imagen del producto…</p> }
-          @if (mensajeError) { <p role="alert">{{ mensajeError }}</p> }
-          <button
-            type="button"
-            class="btn-siguiente"
-            (click)="guardarVeterinaria()"
-            [disabled]="guardando"
-          >
-            {{ guardando ? 'Guardando…' : 'Siguiente' }}
-          </button>
+          <section class="info-card" aria-labelledby="presentacion-titulo">
+            <h2 id="presentacion-titulo">Información de la veterinaria</h2>
+            <div class="field-pair profile-fields">
+              <label class="field">
+                Descripción
+                <textarea name="descripcion" [(ngModel)]="descripcion" rows="3"></textarea>
+              </label>
+              <label class="field">
+                Especialidad
+                <input name="especialidad" [(ngModel)]="especialidad" />
+              </label>
+            </div>
+          </section>
+
+          <section class="info-card" aria-labelledby="productos-titulo">
+            <h2 id="productos-titulo">Productos y servicios</h2>
+            <div class="product-form">
+              <label class="upload-image-box">
+                @if (nuevaImagen) {
+                  <img class="preview-img" [src]="nuevaImagen" alt="Vista previa del producto" />
+                }
+                <span>Imagen del producto (opcional)</span>
+                <input id="product-file-input" type="file" [disabled]="subiendoImagen" accept="image/png,image/jpeg,image/gif" (change)="onImageSelected($event)" />
+                <small>PNG, JPG o GIF. Máximo 2 MB.</small>
+              </label>
+              <div class="product-fields">
+                <label class="field">
+                  Título del producto
+                  <input name="nuevoTitulo" [(ngModel)]="nuevoTitulo" (keydown.enter)="$event.preventDefault(); agregarProducto()" />
+                </label>
+                <label class="field">
+                  Descripción del producto
+                  <input name="nuevaDescripcion" [(ngModel)]="nuevaDescripcion" (keydown.enter)="$event.preventDefault(); agregarProducto()" />
+                </label>
+                <button type="button" class="secondary-button" (click)="agregarProducto()" [disabled]="subiendoImagen">+ Agregar producto</button>
+              </div>
+            </div>
+            @if (productos().length) {
+              <div class="products-grid">
+                @for (producto of productos(); track producto.id) {
+                  <article class="product-card">
+                    <div class="product-visual">
+                      @if (producto.imagen) {
+                        <img [src]="producto.imagen" [alt]="producto.nombre" />
+                      } @else {
+                        <span aria-hidden="true">📦</span>
+                      }
+                    </div>
+                    <div class="product-caption">
+                      <h3>{{ producto.nombre }}</h3>
+                      <button type="button" class="remove-button" (click)="eliminarProducto(producto.id)" [attr.aria-label]="'Quitar ' + producto.nombre">Quitar</button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </section>
         </div>
+      </fieldset>
+
+      <div class="shell actions-bottom-row">
+        @if (subiendoImagen) { <p role="status">Subiendo imagen del producto…</p> }
+        @if (mensajeError) { <p class="save-error" role="alert">{{ mensajeError }}</p> }
+        @if (mensajeError && veterinariaRegistradaId) {
+          <a class="primary-button" [routerLink]="['/veterinarias', veterinariaRegistradaId]">Ver veterinaria registrada</a>
+        } @else {
+          <button type="submit" class="primary-button" [disabled]="guardando || subiendoImagen || !!veterinariaRegistradaId">
+            {{ guardando ? 'Guardando…' : 'Guardar veterinaria' }}
+          </button>
+        }
       </div>
-    </section>
+    </form>
   </main>
 
-  <!-- Success Modal -->
   @if (mostrarModal) {
     <div class="modal-backdrop" (click)="cerrarModalYVolver()">
-      <div class="modal-card" (click)="$event.stopPropagation()">
-        <div class="modal-icon"><app-icono nombre="confirmacion-circulo" /></div>
-        <h3>¡Registro Exitoso!</h3>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="registro-exitoso" (click)="$event.stopPropagation()">
+        <h2 id="registro-exitoso">Veterinaria registrada</h2>
         <p>{{ mensajeExito }}</p>
-        <button type="button" class="btn-modal-ok" (click)="abrirVeterinariaRegistrada()">
-          Ver veterinaria registrada
-        </button>
-      </div>
+        <button type="button" class="primary-button" (click)="abrirVeterinariaRegistrada()">Ver veterinaria registrada</button>
+        <button type="button" class="secondary-button" (click)="cerrarModalYVolver()">Volver al directorio</button>
+      </section>
     </div>
   }
 

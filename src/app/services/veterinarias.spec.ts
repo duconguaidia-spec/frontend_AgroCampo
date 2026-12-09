@@ -39,6 +39,22 @@ describe('VeterinariasService: conexión con MID', () => {
     expect(urlImagen).toBe('/api/v1/imagenes/productos/archivo.png');
   });
 
+  it('deja de esperar el registro cuando el servidor no responde', () => {
+    vi.useFakeTimers();
+    try {
+      let mensaje = '';
+      servicio.crear({
+        nombre: 'Clínica', descripcion: '', direccion: 'Calle 1', ciudad: 'Yopal',
+        telefono: '123', horario_atencion: '', productos: [],
+      }).subscribe({ error: (error) => mensaje = error.message });
+      const peticion = http.expectOne(url);
+      vi.advanceTimersByTime(30000);
+      expect(mensaje).toContain('El servidor tardó demasiado en responder');
+      expect(peticion.cancelled).toBe(true);
+      expect(servicio.veterinarias()).toEqual([]);
+    } finally { vi.useRealTimers(); }
+  });
+
   it('retira la veterinaria solamente después de confirmar el borrado', () => {
     cargarDetalle();
     servicio.eliminar('7').subscribe();

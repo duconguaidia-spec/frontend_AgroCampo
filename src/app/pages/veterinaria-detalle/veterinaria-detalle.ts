@@ -6,7 +6,7 @@ import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
-import { ProductoVeterinaria, VeterinariasService } from '../../services/veterinarias';
+import { posicionVeterinaria, ProductoVeterinaria, Veterinaria, VeterinariasService } from '../../services/veterinarias';
 
 @Component({
   selector: 'app-veterinaria-detalle',
@@ -33,6 +33,12 @@ export class VeterinariaDetalleComponent implements OnInit {
   protected formularioProducto = this.productoVacio();
   private readonly id = this.route.snapshot.paramMap.get('id') ?? '';
   protected readonly veterinaria = computed(() => this.veterinariasService.veterinarias().find((item) => item.id === this.id) ?? this.veterinariaVacia());
+  protected readonly enlaceMapa = computed(() => {
+    const { latitud, longitud, direccion, ciudad } = this.veterinaria();
+    const posicion = posicionVeterinaria(latitud, longitud);
+    const consulta = posicion ? `${posicion.lat},${posicion.lng}` : [direccion, ciudad].filter(Boolean).join(', ');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
+  });
   protected borrador = this.datosBorrador();
 
   ngOnInit(): void {
@@ -62,8 +68,16 @@ export class VeterinariaDetalleComponent implements OnInit {
 
   protected guardarInformacion(): void {
     if (this.guardando) return;
+    const { latitud, longitud, ...informacion } = this.borrador;
+    const actual = this.veterinaria();
+    const cambioCoordenadas = latitud !== (actual.latitud ?? null) || longitud !== (actual.longitud ?? null);
+    if (cambioCoordenadas && (latitud !== null || longitud !== null) && !posicionVeterinaria(latitud, longitud)) {
+      this.errorGuardado = 'Ingresa latitud entre −90 y 90 y longitud entre −180 y 180, o deja ambos campos vacíos.';
+      return;
+    }
+
     this.iniciarGuardado();
-    this.veterinariasService.actualizar(this.id, { ...this.borrador }).subscribe({
+    this.veterinariasService.actualizar(this.id, cambioCoordenadas ? { ...informacion, latitud, longitud } : informacion).subscribe({
       next: () => {
         this.guardando = false;
         this.mensaje = 'La información de la veterinaria se actualizó correctamente.';
@@ -159,10 +173,14 @@ export class VeterinariaDetalleComponent implements OnInit {
 
   private datosBorrador() {
     const veterinaria = this.veterinaria();
-    return { nombre: veterinaria.nombre, descripcion: veterinaria.descripcion, direccion: veterinaria.direccion, telefono: veterinaria.telefono, horarios: veterinaria.horarios };
+    return {
+      nombre: veterinaria.nombre, descripcion: veterinaria.descripcion, direccion: veterinaria.direccion,
+      telefono: veterinaria.telefono, horarios: veterinaria.horarios,
+      latitud: veterinaria.latitud ?? null, longitud: veterinaria.longitud ?? null,
+    };
   }
 
-  private veterinariaVacia() {
+  private veterinariaVacia(): Veterinaria {
     return { id: this.id, nombre: 'Veterinaria', ciudad: '', distancia: '', servicios: [], telefono: '', direccion: '', descripcion: '', horarios: '', color: '#2a8b5a', productos: [] };
   }
 
