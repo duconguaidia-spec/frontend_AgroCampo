@@ -1,98 +1,102 @@
 <div class="estadisticas-page">
   <app-site-header />
   <main>
-    <section class="page-hero">
-      <div>
-        <p>Gestión Pecuaria</p>
-        <h1>Precios de ganado bovino</h1><span>Consulta indicadores del sector y el comportamiento de las últimas
-          subastas.</span>
+    <section class="section-hero section-hero--estadisticas">
+      <div class="section-hero-inner">
+        <p class="section-hero-kicker">Gestión Pecuaria</p>
+        <h1>Precios de ganado bovino</h1>
+        <p class="section-hero-description">
+          Consulta indicadores del sector y el comportamiento de las últimas subastas.
+        </p>
       </div>
     </section>
-    @if (error()) { <p class="shell" role="alert">{{ error() }}</p> }
+    <section class="section-panel stats-panel" aria-label="Estadísticas de precios">
+      @if (error()) { <p role="alert">{{ error() }}</p> }
 
-    @if (autenticacion.esAdministrador()) {
-    <section class="update-card shell" aria-labelledby="actualizar-estadistica">
-      <div>
-        <p class="eyebrow">Administración</p>
-        <h2 id="actualizar-estadistica">Sincronizar precios de ganado</h2>
-        <p>Consulta los precios publicados por Subacasanare y actualiza la gráfica.</p>
-      </div>
-      <div class="update-actions">
-        <button type="button" [disabled]="sincronizando()" (click)="sincronizarPrecios()">
-          {{ sincronizando() ? 'Actualizando…' : 'Actualizar desde Subacasanare' }}
-        </button>
-        <p class="update-message" role="status">{{ mensajeActualizacion() }}</p>
-      </div>
-    </section>
-    }
-
-    <section class="metrics shell" aria-label="Indicadores resumidos">
-      <article>
-        <span>Promedio de mercado</span><strong>{{ promedio() === null ? '—' : ('$' + (promedio() | number:'1.0-2':'es-CO')) }}</strong>
-      </article>
-      <article>
-        <span>Mayor cotización</span><strong>{{ mayor() === null ? '—' : ('$' + (mayor() | number:'1.0-2':'es-CO')) }}</strong>
-      </article>
-      <article>
-        <span>Registros analizados</span><strong>{{ valores().length }}</strong><small>{{ categorias().length }} categorías · {{ subastas().length }} subastas</small>
-      </article>
-    </section>
-
-    <section class="chart-card shell">
-      <div class="chart-heading">
-        <div>
-          <p class="eyebrow">Estadística de precios</p>
-          <h2>Analiza el comportamiento de las últimas 4 subastas</h2>
-          <p class="fuente-precios">
-            <a href="https://www.subacasanare.com/Precios" target="_blank" rel="noopener noreferrer">Subacasanare</a>
-            @if (ultimaCarga(); as fecha) {
-              · Última carga <time [attr.datetime]="fecha">{{ fecha | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time> (Colombia) · COP/kg
-            } @else {
-              · Sin cargas de la fuente · Cotizaciones de AgroCampo en COP/kg
-            }
-          </p>
-        </div>
-        <div class="chart-actions">
-          <button type="button" [disabled]="exportando() || !subastas().length || !categorias().length" (click)="exportar('pdf')">Solicitar PDF</button
-          ><button type="button" [disabled]="exportando() || !subastas().length || !categorias().length" (click)="exportar('xlsx')">Solicitar Excel</button>
-        </div>
-      </div>
-      @if (exportMessage()) {
-        <p class="export-message" role="status">{{ exportMessage() }}</p>
+      @if (autenticacion.esAdministrador()) {
+        <section class="update-card" aria-labelledby="actualizar-estadistica">
+          <div>
+            <p class="eyebrow">Administración</p>
+            <h2 id="actualizar-estadistica">Sincronizar precios de ganado</h2>
+            <p>Consulta los precios publicados por Subacasanare y actualiza la gráfica.</p>
+          </div>
+          <div class="update-actions">
+            <button type="button" [disabled]="sincronizando()" (click)="sincronizarPrecios()">
+              {{ sincronizando() ? 'Actualizando…' : 'Actualizar desde Subacasanare' }}
+            </button>
+            <p class="update-message" role="status">{{ mensajeActualizacion() }}</p>
+          </div>
+        </section>
       }
 
-      <div class="legend" aria-label="Categorías de precio">
-        <span *ngFor="let categoria of categorias()"
-          ><i [style.background]="categoria.color"></i>{{ categoria.nombre }}</span
-        >
-      </div>
+      <section class="metrics" aria-label="Indicadores resumidos">
+        <article>
+          <span>Promedio de mercado</span><strong>{{ promedio() === null ? '—' : ('$' + (promedio() | number:'1.0-2':'es-CO')) }}</strong>
+        </article>
+        <article>
+          <span>Mayor cotización</span><strong>{{ mayor() === null ? '—' : ('$' + (mayor() | number:'1.0-2':'es-CO')) }}</strong>
+        </article>
+        <article>
+          <span>Registros analizados</span><strong>{{ valores().length }}</strong><small>{{ categorias().length }} categorías · {{ subastas().length }} subastas</small>
+        </article>
+      </section>
 
-      <div class="chart-scroll" role="region" tabindex="0" aria-label="Gráfica de precios por subasta">
-        <div class="price-chart" [style.min-width.px]="anchoGrafica()">
-          <div class="axis" aria-hidden="true">
-            <span>{{ maximo() | number:'1.0-0':'es-CO' }}</span><span>{{ maximo() * .75 | number:'1.0-0':'es-CO' }}</span><span>{{ maximo() * .5 | number:'1.0-0':'es-CO' }}</span><span>{{ maximo() * .25 | number:'1.0-0':'es-CO' }}</span><span>0</span>
+      <section class="chart-card">
+        <div class="chart-heading">
+          <div>
+            <p class="eyebrow">Estadística de precios</p>
+            <h2>Analiza el comportamiento de las últimas 4 subastas</h2>
+            <p class="fuente-precios">
+              <a href="https://www.subacasanare.com/Precios" target="_blank" rel="noopener noreferrer">Subacasanare</a>
+              @if (ultimaCarga(); as fecha) {
+                · Última carga <time [attr.datetime]="fecha">{{ fecha | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time> (Colombia) · COP/kg
+              } @else {
+                · Sin cargas de la fuente · Cotizaciones de AgroCampo en COP/kg
+              }
+            </p>
           </div>
-          <div class="groups">
-            <article class="price-group" *ngFor="let subasta of subastas()">
-              <div class="bars">
-                <div class="bar-wrap" *ngFor="let valor of subasta.valores; let index = index">
-                  @if (valor !== null) {
-                    <div class="bar" [style.height.%]="(valor / maximo()) * 100" [style.background]="categorias()[index].color">
-                      <span>${{ valor | number:'1.0-2':'es-CO' }}</span>
-                    </div>
-                  } @else {
-                    <span class="sin-dato">Sin dato</span>
-                  }
-                  <small [title]="categorias()[index].nombre">{{ categorias()[index].sigla }}</small>
-                </div>
-              </div>
-              <time [attr.datetime]="subasta.fecha_subasta">
-                {{ subasta.fecha_subasta }} @if (subasta.numero_externo) { · #{{ subasta.numero_externo }} }
-              </time>
-            </article>
+          <div class="chart-actions">
+            <button type="button" [disabled]="exportando() || !subastas().length || !categorias().length" (click)="exportar('pdf')">Solicitar PDF</button
+            ><button type="button" [disabled]="exportando() || !subastas().length || !categorias().length" (click)="exportar('xlsx')">Solicitar Excel</button>
           </div>
         </div>
-      </div>
+        @if (exportMessage()) {
+          <p class="export-message" role="status">{{ exportMessage() }}</p>
+        }
+
+        <div class="legend" aria-label="Categorías de precio">
+          <span *ngFor="let categoria of categorias()"
+            ><i [style.background]="categoria.color"></i>{{ categoria.nombre }}</span
+          >
+        </div>
+
+        <div class="chart-scroll" role="region" tabindex="0" aria-label="Gráfica de precios por subasta">
+          <div class="price-chart" [style.min-width.px]="anchoGrafica()">
+            <div class="axis" aria-hidden="true">
+              <span>{{ maximo() | number:'1.0-0':'es-CO' }}</span><span>{{ maximo() * .75 | number:'1.0-0':'es-CO' }}</span><span>{{ maximo() * .5 | number:'1.0-0':'es-CO' }}</span><span>{{ maximo() * .25 | number:'1.0-0':'es-CO' }}</span><span>0</span>
+            </div>
+            <div class="groups">
+              <article class="price-group" *ngFor="let subasta of subastas()">
+                <div class="bars">
+                  <div class="bar-wrap" *ngFor="let valor of subasta.valores; let index = index">
+                    @if (valor !== null) {
+                      <div class="bar" [style.height.%]="(valor / maximo()) * 100" [style.background]="categorias()[index].color">
+                        <span>${{ valor | number:'1.0-2':'es-CO' }}</span>
+                      </div>
+                    } @else {
+                      <span class="sin-dato">Sin dato</span>
+                    }
+                    <small [title]="categorias()[index].nombre">{{ categorias()[index].sigla }}</small>
+                  </div>
+                </div>
+                <time [attr.datetime]="subasta.fecha_subasta">
+                  {{ subasta.fecha_subasta }} @if (subasta.numero_externo) { · #{{ subasta.numero_externo }} }
+                </time>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <section class="reporting shell">
@@ -104,7 +108,7 @@
           vista.
         </p>
       </div>
-      <a routerLink="/reportes" class="report-link">Ver mis reportes <span>→</span></a>
+      <a routerLink="/reportes" class="report-link">Ver mis reportes <app-icono nombre="avanzar" /></a>
     </section>
   </main>
   <app-site-footer />

@@ -69,7 +69,15 @@ describe('Documentos y aceptaciones del registro', () => {
     const router = TestBed.inject(Router);
     const navegacion = firstValueFrom(router.events.pipe(filter((evento) => evento instanceof NavigationEnd)));
     boton.click();
+    const correo = http.expectOne({ method: 'POST', url: '/api/v1/cuenta/codigo-registro' });
+    expect(correo.request.body).toEqual({ correo: 'prueba@example.invalid' });
+    http.expectNone('/api/v1/cuenta/registro');
+    correo.flush({ message: 'Ingresa el código de verificación.' });
+    registro.codigo.setValue('012345');
+    harness.detectChanges();
+    vista.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     const solicitud = http.expectOne({ method: 'POST', url: '/api/v1/cuenta/registro' });
+    expect(solicitud.request.body.codigo).toBe('012345');
     expect(solicitud.request.body.aceptaciones).toEqual({
       terminos: true,
       privacidad: true,

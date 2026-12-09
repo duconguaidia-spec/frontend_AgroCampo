@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
 import { posicionVeterinaria, ProductoVeterinaria, Veterinaria, VeterinariasService } from '../../services/veterinarias';
 
 @Component({
   selector: 'app-veterinaria-detalle',
   standalone: true,
-  imports: [FormsModule, RouterLink, SiteHeaderComponent, SiteFooterComponent],
+  imports: [FormsModule, RouterLink, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './veterinaria-detalle.html',
   styleUrl: './veterinaria-detalle.css',
 })

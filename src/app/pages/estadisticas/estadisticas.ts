@@ -6,16 +6,16 @@ import { finalize } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { AutenticacionService } from '../../services/autenticacion';
-import { CategoriaApi, ModulosService, mensajeApi } from '../../services/modulos';
+import { IconoComponent } from '../../shared/icono';
+import { CategoriaApi, CotizacionGanado, ModulosService, mensajeApi } from '../../services/modulos';
 
 interface SubastaApi { id: number; fecha_subasta: string; nombre?: string; numero_externo?: number | null; }
-interface PrecioApi { subasta_id: number; categoria_id: number; precio: number | null; }
 interface PanelEstadisticas {
   ultima_carga: string | null;
   revision: string;
   categorias: CategoriaApi[];
   subastas: SubastaApi[];
-  cotizaciones: PrecioApi[];
+  cotizaciones: CotizacionGanado[];
 }
 
 const colores = ['#69707a', '#9b6b48', '#ef8a29', '#2672ad', '#6372d8', '#df8d58', '#77702b', '#328064'];
@@ -23,7 +23,7 @@ registerLocaleData(localeEsCo);
 
 @Component({
   selector: 'app-estadisticas',
-  imports: [CommonModule, RouterLink, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, RouterLink, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './estadisticas.html',
   styleUrl: './estadisticas.css',
 })

@@ -131,12 +131,9 @@
 .account-trigger:hover {
   background: rgb(255 255 255 / 23%);
 }
-.account-trigger svg {
-  width: 25px;
-  height: 25px;
-  fill: #fff;
-  stroke: #fff;
-  stroke-width: 1.7;
+.account-trigger app-icono {
+  --tamano-icono: 24px;
+  --detalle-icono: #9ae6b7;
 }
 .account-panel {
   position: absolute;
@@ -175,11 +172,8 @@
   border-radius: 9px;
   background: rgb(255 255 255 / 12%);
 }
-.nav-toggle span {
-  display: block;
-  height: 2px;
-  margin: 5px 0;
-  background: currentColor;
+.nav-toggle app-icono {
+  --tamano-icono: 23px;
 }
 @media (800px < width <= 1050px) {
   .site-header--publico {
@@ -204,7 +198,8 @@
     height: 44px;
   }
   .nav-toggle {
-    display: block;
+    display: grid;
+    place-items: center;
     margin-left: auto;
   }
   .main-navigation {

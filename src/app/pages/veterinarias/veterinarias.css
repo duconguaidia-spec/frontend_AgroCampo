@@ -38,13 +38,7 @@
   line-height: 1.65;
 }
 .finder {
-  position: relative;
-  margin-top: -60px;
-  padding: 24px;
-  border: 1px solid #dfe8e3;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 18px 45px rgba(3, 21, 46, 0.09);
+  margin-bottom: 0;
 }
 .filters {
   display: grid;
@@ -190,13 +184,18 @@
   box-shadow: 0 10px 25px rgba(3, 21, 46, 0.08);
 }
 .vet-logo {
+  --tamano-icono: 24px;
   display: grid;
   width: 42px;
   height: 42px;
   place-items: center;
   border-radius: 13px;
   color: #fff;
-  font-weight: 900;
+}
+
+.filters label app-icono,
+.vet-info p app-icono {
+  color: #16508d;
 }
 .vet-info {
   min-width: 0;

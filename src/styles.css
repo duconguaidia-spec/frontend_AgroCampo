@@ -1,3 +1,6 @@
+@import './app/shared/seccion-principal.css';
+@import './app/shared/portada-publicacion/publicacion.css';
+
 html,
 body {
   width: 100%;

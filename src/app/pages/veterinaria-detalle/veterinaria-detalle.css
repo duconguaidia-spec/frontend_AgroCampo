@@ -47,7 +47,7 @@ h3 {
 .form-heading { display: flex; justify-content: space-between; gap: 16px; }
 .form-heading p, .product-form > div > p { margin: 0; color: #277b45; font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .form-heading h2, .product-form h2 { margin: 5px 0 20px; color: #1d3928; font-size: 1.45rem; }
-.close-form { border: 0; color: #526174; background: transparent; font-size: 1.8rem; cursor: pointer; }
+.close-form { --tamano-icono: 21px; border: 0; color: #526174; background: transparent; font-size: 1.8rem; cursor: pointer; }
 .vet-edit-form, .vet-edit-form form { display: grid; gap: 15px; }
 .vet-edit-form form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vet-edit-form label, .product-form label { display: grid; gap: 6px; color: #526174; font-size: .8rem; font-weight: 800; }
@@ -114,8 +114,8 @@ h3 {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
+  color: #16508d;
   background: #edf8f0;
-  font-style: normal;
 }
 .info-grid h2 {
   margin: 2px 0 8px;

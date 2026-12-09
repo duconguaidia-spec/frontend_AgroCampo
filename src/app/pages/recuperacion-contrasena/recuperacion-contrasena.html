@@ -1,9 +1,9 @@
 <div class="recovery-container">
   <div class="recovery-card">
-    <a class="back-arrow" routerLink="/login" aria-label="Volver al inicio de sesión">‹</a>
+    <a class="back-arrow" routerLink="/login" aria-label="Volver al inicio de sesión"><app-icono nombre="volver" /></a>
     <header class="login-header"><div class="logo-frame"><img class="login-logo" src="assets/images/logo_agrocampo.png" alt="AgroCampo" /></div></header>
     <h2>Recuperar contraseña</h2>
-    <p class="subtitle">Enviaremos un enlace de recuperación al correo registrado.</p>
+    <p class="subtitle">Enviaremos un código de recuperación al correo registrado.</p>
     <form [formGroup]="formularioRecuperacion" (ngSubmit)="onSubmitEmail()">
       <div class="form-group">
         <label for="email">Correo electrónico</label>
@@ -13,8 +13,7 @@
         }
       </div>
       @if (mensajeError()) { <p class="error-text" role="alert">{{ mensajeError() }}</p> }
-      @if (mensajeExito()) { <p class="success-text" role="status">{{ mensajeExito() }}</p> }
-      <button type="submit" [disabled]="cargando()">{{ cargando() ? 'Enviando…' : 'Enviar enlace' }}</button>
+      <button type="submit" [disabled]="cargando()">{{ cargando() ? 'Enviando…' : 'Enviar código' }}</button>
     </form>
   </div>
 </div>

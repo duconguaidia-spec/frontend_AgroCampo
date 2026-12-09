@@ -79,6 +79,7 @@
 }
 
 .back-arrow {
+  --tamano-icono: 20px;
   position: absolute;
   top: 18px;
   left: 18px;

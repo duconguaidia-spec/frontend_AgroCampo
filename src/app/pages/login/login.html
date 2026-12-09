@@ -20,7 +20,7 @@
           [class.input-error]="campoInvalido('contrasena')" />
         <button class="password-button" type="button" (click)="mostrarContrasena = !mostrarContrasena"
           [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'">
-          <span class="password-eye" [class.is-visible]="mostrarContrasena" aria-hidden="true"></span>
+          <app-icono [nombre]="mostrarContrasena ? 'ojo-oculto' : 'ojo'" />
         </button>
       </div>
       @if (campoInvalido('contrasena')) {
@@ -30,7 +30,7 @@
 
     <a class="forgot-password" routerLink="/recuperacion-contrasena">¿Olvidaste tu contraseña?</a>
 
-    <p class="cookie-note">AgroCampo usa una cookie necesaria para mantener tu sesión hasta por 8 horas.
+    <p class="cookie-note">AgroCampo usa cookies para el manejo de tus datos como usuario de nuestra pagina.
       <a routerLink="/politica-de-cookies">Política de cookies</a>
     </p>
 

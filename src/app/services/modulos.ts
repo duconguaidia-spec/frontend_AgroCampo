@@ -3,11 +3,21 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map, timeout } from 'rxjs';
 
 export interface CategoriaApi { id: number; nombre: string; tipo?: string; activo?: boolean; }
+export interface CotizacionGanado { subasta_id: number; categoria_id: number; precio: number | null; }
 export interface NoticiaApi {
   id: number; categoria_id: number; titulo: string; resumen: string; cuerpo?: string;
   fuente?: string; imagen_url?: string; publicada_en?: string; fecha_creacion?: string;
 }
 export interface ReporteApi { id: number; formato: string; estado: string; fecha_creacion: string; archivo_url?: string; }
+export interface VideoApi {
+  id: number;
+  categoria_id?: number;
+  titulo: string;
+  descripcion?: string;
+  url_video: string;
+  imagen_url?: string;
+  activo: boolean;
+}
 
 export function mensajeApi(error: { error?: { message?: string } }, alternativa: string): string {
   return error.error?.message || alternativa;
@@ -19,6 +29,10 @@ export class ModulosService {
   private readonly base = '/api/v1/modulos';
 
   listar<T>(recurso: string): Observable<T[]> { return this.obtener<T[]>(recurso); }
+
+  listarVideosActivos(): Observable<VideoApi[]> {
+    return this.listar<VideoApi>('videos').pipe(map((videos) => videos.filter((video) => video.activo)));
+  }
 
   obtener<T>(recurso: string, id?: string): Observable<T> {
     const ruta = id === undefined ? recurso : `${recurso}/${encodeURIComponent(id)}`;

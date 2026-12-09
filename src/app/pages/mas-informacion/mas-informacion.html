@@ -64,7 +64,7 @@
             </span>
 
             <span class="hero-card-menu">
-              •••
+              <app-icono nombre="opciones" />
             </span>
 
           </div>
@@ -73,7 +73,7 @@
           <div class="hero-card-main">
 
             <div class="circle-icon">
-              🌱
+              <app-icono nombre="brote" />
             </div>
 
             <div>
@@ -112,9 +112,9 @@
 
           <div class="hero-card-bottom">
 
-            <span>🌾 Cultivos</span>
-            <span>🐄 Ganado</span>
-            <span>📊 Datos</span>
+            <span><app-icono nombre="cultivos" /> Cultivos</span>
+            <span><app-icono nombre="ganado" /> Ganado</span>
+            <span><app-icono nombre="estadisticas" /> Datos</span>
 
           </div>
 
@@ -161,7 +161,7 @@
           <div class="about-mini-card green-card">
 
             <div class="mini-icon">
-              🌱
+              <app-icono nombre="brote" />
             </div>
 
             <div>
@@ -180,7 +180,7 @@
           <div class="about-mini-card blue-card">
 
             <div class="mini-icon">
-              📊
+              <app-icono nombre="estadisticas" />
             </div>
 
             <div>
@@ -199,7 +199,7 @@
           <div class="about-mini-card dark-card">
 
             <div class="mini-icon">
-              🤝
+              <app-icono nombre="comunidad" />
             </div>
 
             <div>
@@ -248,7 +248,7 @@
             </div>
 
             <div class="purpose-icon">
-              🎯
+              <app-icono nombre="objetivo" />
             </div>
 
             <span>
@@ -276,7 +276,7 @@
             </div>
 
             <div class="purpose-icon">
-              🚀
+              <app-icono nombre="cohete" />
             </div>
 
             <span>
@@ -346,42 +346,14 @@
               </span>
 
               <span class="modulo-arrow">
-                →
+                <app-icono nombre="avanzar" />
               </span>
 
             </div>
 
 
             <div class="modulo-icon">
-
-              <ng-container [ngSwitch]="mod.titulo">
-
-                <span *ngSwitchCase="'Roles y usuarios'">
-                  👤
-                </span>
-
-                <span *ngSwitchCase="'Gestión Agropecuaria'">
-                  🌾
-                </span>
-
-                <span *ngSwitchCase="'Veterinarias'">
-                  🩺
-                </span>
-
-                <span *ngSwitchCase="'Contenido Educativo'">
-                  📚
-                </span>
-
-                <span *ngSwitchCase="'Reportes y Análisis'">
-                  📊
-                </span>
-
-                <span *ngSwitchCase="'Soporte y Mantenimiento'">
-                  🛠️
-                </span>
-
-              </ng-container>
-
+              <app-icono [nombre]="mod.icono" />
             </div>
 
 
@@ -401,7 +373,7 @@
               </span>
 
               <strong>
-                →
+                <app-icono nombre="avanzar" />
               </strong>
 
             </div>
@@ -440,10 +412,10 @@
 
         <div class="final-decoration">
 
-          <span>🌱</span>
-          <span>🌾</span>
-          <span>🐄</span>
-          <span>📊</span>
+          <span><app-icono nombre="brote" /></span>
+          <span><app-icono nombre="cultivos" /></span>
+          <span><app-icono nombre="ganado" /></span>
+          <span><app-icono nombre="estadisticas" /></span>
 
         </div>
 

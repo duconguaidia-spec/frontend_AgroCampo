@@ -22,7 +22,7 @@
 
       @if (editando && autenticacion.puedeGestionarVeterinarias()) {
       <form class="vet-edit-form" (ngSubmit)="guardarInformacion()">
-        <div class="form-heading"><div><p>Administración</p><h2>Editar información de la veterinaria</h2></div><button type="button" class="close-form" (click)="cancelarEdicion()" aria-label="Cerrar formulario">×</button></div>
+        <div class="form-heading"><div><p>Administración</p><h2>Editar información de la veterinaria</h2></div><button type="button" class="close-form" (click)="cancelarEdicion()" aria-label="Cerrar formulario"><app-icono nombre="cerrar" /></button></div>
         <label>Nombre<input [(ngModel)]="borrador.nombre" name="nombre" required /></label>
         <label>Teléfono<input [(ngModel)]="borrador.telefono" name="telefono" required /></label>
         <label class="form-full">Dirección<input [(ngModel)]="borrador.direccion" name="direccion" required /></label>

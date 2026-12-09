@@ -1,4 +1,24 @@
-<app-acceso-layout titulo="Regístrate" class="registro">
+<app-acceso-layout [titulo]="correoVerificacion ? 'Verifica tu correo' : 'Regístrate'" class="registro">
+  @if (correoVerificacion) {
+    <form class="access-form" (submit)="$event.preventDefault(); registroUsuario()" novalidate>
+      <p class="account-description">Correo de registro <strong>{{ correoVerificacion }}</strong></p>
+      @if (mensajeCodigo) { <p class="account-description" role="status">{{ mensajeCodigo }}</p> }
+      <div class="form-group">
+        <label for="codigo-registro">Código de verificación</label>
+        <input id="codigo-registro" type="text" inputmode="numeric" autocomplete="one-time-code"
+          maxlength="6" [formControl]="codigo" />
+        @if (codigo.touched && codigo.invalid) {
+          <small class="error-message">Ingresa los seis dígitos del código.</small>
+        }
+      </div>
+      @if (errorServidor) { <p class="error-message" role="alert">{{ errorServidor }}</p> }
+      <button class="submit-button" type="submit" [disabled]="codigo.invalid || cargando">Verificar y crear cuenta</button>
+      <div class="form-row">
+        <button class="secondary-button" type="button" [disabled]="cargando" (click)="solicitarCodigo()">Reenviar código</button>
+        <button class="secondary-button" type="button" [disabled]="cargando" (click)="editarCorreo()">Cambiar correo</button>
+      </div>
+    </form>
+  } @else {
   <form class="access-form" [formGroup]="registerForm" (ngSubmit)="registroUsuario()" novalidate>
     <div class="form-row">
       <div class="form-group">
@@ -94,7 +114,7 @@
             [class.input-error]="password?.touched && password?.invalid" />
           <button class="password-button" type="button" (click)="mostrarPassword = !mostrarPassword"
             [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
-            <span class="password-eye" [class.is-visible]="mostrarPassword" aria-hidden="true"></span>
+            <app-icono [nombre]="mostrarPassword ? 'ojo-oculto' : 'ojo'" />
           </button>
         </div>
         @if (password?.touched && password?.invalid) {
@@ -121,7 +141,7 @@
           <button class="password-button" type="button"
             (click)="mostrarConfirmarPassword = !mostrarConfirmarPassword"
             [attr.aria-label]="mostrarConfirmarPassword ? 'Ocultar confirmación de contraseña' : 'Mostrar confirmación de contraseña'">
-            <span class="password-eye" [class.is-visible]="mostrarConfirmarPassword" aria-hidden="true"></span>
+            <app-icono [nombre]="mostrarConfirmarPassword ? 'ojo-oculto' : 'ojo'" />
           </button>
         </div>
         @if (confirmarPassword?.touched && confirmarPassword?.errors?.['required']) {
@@ -157,9 +177,10 @@
     }
 
     <button class="submit-button" type="submit" [disabled]="registerForm.invalid || cargando">
-      {{ cargando ? 'Registrando…' : 'Crear cuenta' }}
+      {{ cargando ? 'Enviando…' : 'Enviar código de verificación' }}
     </button>
   </form>
+  }
 
   <p class="access-switch">¿Ya tienes una cuenta? <a routerLink="/login">Inicia sesión aquí</a></p>
 </app-acceso-layout>

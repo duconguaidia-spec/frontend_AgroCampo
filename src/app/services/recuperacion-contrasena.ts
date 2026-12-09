@@ -15,4 +15,8 @@ export class RecuperacionContrasenaService {
   restablecerContrasena(token: string, contrasena: string): Observable<RespuestaRecuperacion> {
     return this.http.post<RespuestaRecuperacion>('/api/v1/cuenta/restablecer', { token, contrasena }).pipe(timeout(12000));
   }
+
+  restablecerConCodigo(correo: string, codigo: string, contrasena: string): Observable<RespuestaRecuperacion> {
+    return this.http.post<RespuestaRecuperacion>('/api/v1/cuenta/restablecer', { correo, codigo, contrasena }).pipe(timeout(12000));
+  }
 }

@@ -33,7 +33,7 @@
             routerLink="/mas-informacion"
             class="button button-primary">
             Mas información
-            <span>→</span>
+            <app-icono nombre="avanzar" />
           </a>
 
         
@@ -46,41 +46,59 @@
 
       <div class="hero-indicadores">
 
-        <div class="indicador">
-          <span class="indicador-icon">📇</span>
+        <a class="indicador" routerLink="/foro">
+          <span class="indicador-icon" aria-hidden="true">
+            <app-icono nombre="foro" />
+          </span>
 
           <div>
-            <strong>{{ resumen()?.Contadores?.ForosNoticias ?? '—' }}</strong>
-            <span>Foros y Noticias</span>
+            <strong>{{ resumen()?.Contadores?.Foros ?? '—' }}</strong>
+            <span>Foros</span>
           </div>
-        </div>
+        </a>
 
-        <div class="indicador">
-          <span class="indicador-icon azul">🐄</span>
+        <a class="indicador" routerLink="/noticias">
+          <span class="indicador-icon azul" aria-hidden="true">
+            <app-icono nombre="noticias" />
+          </span>
+          <div>
+            <strong>{{ resumen()?.Contadores?.Noticias ?? '—' }}</strong>
+            <span>Noticias</span>
+          </div>
+        </a>
+
+        <a class="indicador" routerLink="/videos-explicativos">
+          <span class="indicador-icon azul" aria-hidden="true">
+            <app-icono nombre="reproducir" />
+          </span>
 
           <div>
-            <strong>{{ resumen()?.Contadores?.Productores ?? '—' }}</strong>
-            <span>Productores</span>
+            <strong>{{ totalVideos() ?? '—' }}</strong>
+            <span>Videos educativos</span>
           </div>
-        </div>
+        </a>
 
-        <div class="indicador">
-          <span class="indicador-icon">🩺</span>
+        <a class="indicador" routerLink="/veterinarias">
+          <span class="indicador-icon" aria-hidden="true">
+            <app-icono nombre="veterinaria" />
+          </span>
 
           <div>
             <strong>{{ resumen()?.Contadores?.Veterinarias ?? '—' }}</strong>
             <span>Veterinarias</span>
           </div>
-        </div>
+        </a>
 
-        <div class="indicador">
-          <span class="indicador-icon azul">📊</span>
+        <a class="indicador" routerLink="/estadisticas">
+          <span class="indicador-icon azul" aria-hidden="true">
+            <app-icono nombre="estadisticas" />
+          </span>
 
           <div>
-            <strong>{{ resumen()?.Contadores?.Eficiencia == null ? '—' : resumen()?.Contadores?.Eficiencia + '%' }}</strong>
-            <span>Eficiencia</span>
+            <strong>{{ subastasConPrecios() ?? '—' }}</strong>
+            <span>Ultimas Subastas</span>
           </div>
-        </div>
+        </a>
 
       </div>
 
@@ -115,7 +133,7 @@
 
       <div class="intro-destacado">
 
-        <span class="destacado-icon">🌿</span>
+        <span class="destacado-icon"><app-icono nombre="brote" /></span>
 
         <div>
           <strong>Una plataforma, múltiples soluciones</strong>
@@ -167,13 +185,7 @@
           class="modulo-card">
 
           <div class="modulo-icon azul-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 19V5" />
-              <path d="M4 19h17" />
-              <path d="M8 16v-5" />
-              <path d="M13 16V8" />
-              <path d="M18 16V4" />
-            </svg>
+            <app-icono nombre="estadisticas" />
           </div>
 
           <span class="modulo-numero">
@@ -190,7 +202,7 @@
           </p>
 
           <strong>
-            Explorar estadísticas →
+            Explorar estadísticas <app-icono nombre="avanzar" />
           </strong>
 
         </a>
@@ -203,10 +215,7 @@
           class="modulo-card">
 
           <div class="modulo-icon verde-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 5v14" />
-              <path d="M5 12h14" />
-            </svg>
+            <app-icono nombre="veterinaria" />
           </div>
 
           <span class="modulo-numero">
@@ -223,7 +232,7 @@
           </p>
 
           <strong>
-            Ver veterinarias →
+            Ver veterinarias <app-icono nombre="avanzar" />
           </strong>
 
         </a>
@@ -236,12 +245,7 @@
           class="modulo-card">
 
           <div class="modulo-icon azul-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 5h16v14H4z" />
-              <path d="M8 9h8" />
-              <path d="M8 13h6" />
-              <path d="M8 16h4" />
-            </svg>
+            <app-icono nombre="noticias" />
           </div>
 
           <span class="modulo-numero">
@@ -258,7 +262,7 @@
           </p>
 
           <strong>
-            Ver noticias →
+            Ver noticias <app-icono nombre="avanzar" />
           </strong>
 
         </a>
@@ -271,9 +275,7 @@
           class="modulo-card">
 
           <div class="modulo-icon verde-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+            <app-icono nombre="libro" />
           </div>
 
           <span class="modulo-numero">
@@ -290,7 +292,7 @@
           </p>
 
           <strong>
-            Ver contenido →
+            Ver contenido <app-icono nombre="avanzar" />
           </strong>
 
         </a>
@@ -482,7 +484,7 @@
         routerLink="/mas-informacion"
         class="cta-button">
         Conocer AgroCampo
-        <span>→</span>
+        <app-icono nombre="avanzar" />
       </a>
 
     </section>

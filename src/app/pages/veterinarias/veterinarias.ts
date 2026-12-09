@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, OnDestroy, OnInit, signal, ViewChild }
 import { CommonModule } from '@angular/common';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
+import { IconoComponent } from '../../shared/icono';
 import { RouterLink } from '@angular/router';
 import { AutenticacionService } from '../../services/autenticacion';
 import { posicionVeterinaria, Veterinaria, VeterinariasService } from '../../services/veterinarias';
@@ -30,7 +31,7 @@ declare global {
 @Component({
   selector: 'app-veterinarias',
   standalone: true,
-  imports: [CommonModule, RouterLink, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, RouterLink, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './veterinarias.html',
   styleUrl: './veterinarias.css',
 })

@@ -27,6 +27,7 @@ interface FranjaAtencion {
     RouterLink,
     SiteHeaderComponent,
     SiteFooterComponent,
+    IconoComponent,
   ],
   templateUrl: './veterinaria_registrar.html',
   styleUrl: './veterinaria_registrar.css',

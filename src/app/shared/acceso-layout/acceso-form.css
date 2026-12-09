@@ -67,32 +67,8 @@
   cursor: pointer;
 }
 
-.password-eye {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 11px;
-  border: 1px solid currentColor;
-  border-radius: 70%;
-}
-
-.password-eye::after {
-  width: 5px;
-  height: 5px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  content: '';
-}
-
-.password-eye.is-visible::before {
-  position: absolute;
-  width: 17px;
-  height: 1px;
-  background: currentColor;
-  box-shadow: 0 1px var(--acceso-campo);
-  transform: rotate(-40deg);
-  content: '';
+.password-button app-icono {
+  --tamano-icono: 20px;
 }
 
 .forgot-password,
@@ -160,6 +136,26 @@
 .submit-button:disabled {
   background: #c3d0bb;
   color: #3b5541;
+  cursor: default;
+}
+
+.secondary-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--acceso-borde);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--acceso-texto);
+  cursor: pointer;
+  font: inherit;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #244f30;
+}
+
+.secondary-button:disabled {
+  color: var(--acceso-texto-suave);
   cursor: default;
 }
 
