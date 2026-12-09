@@ -126,8 +126,8 @@ describe('Navegación desde Más información', () => {
     harness.detectChanges();
 
     expect(router.url).toBe('/estadisticas');
-    for (const recurso of ['categorias-ganado', 'subastas', 'precios-ganado']) {
-      http.expectOne(`/api/v1/modulos/${recurso}`).flush({ data: [] });
-    }
+    http.expectOne('/api/v1/modulos/estadisticas-ganado').flush({
+      data: { ultima_carga: null, revision: '', categorias: [], subastas: [], cotizaciones: [] },
+    });
   });
 });

@@ -20,8 +20,24 @@ describe('ForoComponent', () => {
     fixture = TestBed.createComponent(ForoComponent);
     fixture.detectChanges();
     const base = '/api/v1/modulos';
-    http.expectOne(`${base}/categorias-contenido`).flush({ data: [{ id: 2, nombre: 'Cultivos', tipo: 'foro', activo: true }] });
-    http.expectOne(`${base}/temas`).flush({ data: [{ id: 5, titulo: 'Tema original', descripcion: 'Descripción', categoria_id: 2, activo: true, vistas: 4, autor: 'Autor del tema' }] });
+    http
+      .expectOne(`${base}/categorias-contenido`)
+      .flush({ data: [{ id: 2, nombre: 'Cultivos', tipo: 'foro', activo: true }] });
+    http
+      .expectOne(`${base}/temas`)
+      .flush({
+        data: [
+          {
+            id: 5,
+            titulo: 'Tema original',
+            descripcion: 'Descripción',
+            categoria_id: 2,
+            activo: true,
+            vistas: 4,
+            autor: 'Autor del tema',
+          },
+        ],
+      });
     http.expectOne(`${base}/respuestas`).flush({ data: [] });
     http.expectOne(`${base}/temas-guardados`).flush({ data: [] });
   });
@@ -29,25 +45,42 @@ describe('ForoComponent', () => {
   afterEach(() => http.verify());
 
   function iniciarSesion(rol: RolUsuario): void {
-    TestBed.inject(AutenticacionService).iniciarSesion('cuenta@example.invalid', 'prueba').subscribe();
-    http.expectOne('/api/v1/cuenta/login').flush({ data: { id: 1, nombre: 'Cuenta de prueba', rol } });
+    TestBed.inject(AutenticacionService)
+      .iniciarSesion('cuenta@example.invalid', 'prueba')
+      .subscribe();
+    http
+      .expectOne('/api/v1/cuenta/login')
+      .flush({ data: { id: 1, nombre: 'Cuenta de prueba', rol } });
     fixture.detectChanges();
   }
 
   function boton(texto: string): HTMLButtonElement | undefined {
     const host = fixture.nativeElement as HTMLElement;
-    return [...host.querySelectorAll('button')].find((button) => button.textContent?.trim() === texto);
+    return [...host.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === texto,
+    );
   }
 
   it('permite consultar el tema a un usuario común y oculta la edición', () => {
     iniciarSesion('usuario');
-    expect(fixture.nativeElement.textContent).toContain('Tema original');
-    const vista: HTMLElement = fixture.nativeElement;
-    const reglamento = vista.querySelector('.sidebar .topics + .forum-safety');
-    expect(reglamento?.querySelector('h2')?.textContent).toBe('Reglamento del foro');
-    const enlaces = [...reglamento!.querySelectorAll('a')];
+    const vista = fixture.nativeElement as HTMLElement;
+    const tema = vista.querySelector<HTMLButtonElement>('.post-title button')!;
+    expect(tema.textContent).toContain('Tema original');
+    expect(tema.querySelector('app-portada-publicacion img')).toBeTruthy();
+    expect(tema.getAttribute('aria-expanded')).toBe('false');
+    tema.click();
+    fixture.detectChanges();
+    expect(tema.getAttribute('aria-expanded')).toBe('true');
+    expect(vista.querySelector('.post-description')?.textContent).toContain('Descripción');
+    tema.click();
+    fixture.detectChanges();
+    expect(tema.getAttribute('aria-expanded')).toBe('false');
+    const reglamento = vista.querySelector('.sidebar .topics + .forum-safety')!;
+    expect(reglamento.querySelector('h2')?.textContent).toBe('Reglamento del foro');
+    const enlaces = [...reglamento.querySelectorAll('a')];
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
-      '/terminos-y-condiciones', '/ayuda-soporte',
+      '/terminos-y-condiciones',
+      '/ayuda-soporte',
     ]);
     expect(boton('Editar')).toBeUndefined();
   });
@@ -58,13 +91,19 @@ describe('ForoComponent', () => {
       boton('Editar')!.click();
       fixture.detectChanges();
       await fixture.whenStable();
-      const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[name="titulo"]')!;
+      const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        'input[name="titulo"]',
+      )!;
       expect(input.value).toBe('Tema original');
       input.value = 'Tema editado';
       input.dispatchEvent(new Event('input'));
       boton('Guardar cambios')!.click();
       const edicion = http.expectOne({ method: 'PUT', url: '/api/v1/modulos/temas/5' });
-      expect(edicion.request.body).toEqual({ titulo: 'Tema editado', descripcion: 'Descripción', categoria_id: 2 });
+      expect(edicion.request.body).toEqual({
+        titulo: 'Tema editado',
+        descripcion: 'Descripción',
+        categoria_id: 2,
+      });
       edicion.flush({ data: edicion.request.body });
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('Tema editado');

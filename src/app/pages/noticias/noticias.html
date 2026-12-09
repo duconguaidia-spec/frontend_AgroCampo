@@ -4,294 +4,244 @@
 
   <main>
 
-    <!-- =====================================================
-         HERO
-    ====================================================== -->
-
-    <section class="news-hero">
-
-      <div class="shell hero-content">
-
-        <div class="hero-kicker">ACTUALIDAD AGROPECUARIA</div>
-
-        <h1>
-          Noticias
-        </h1>
-
-        <p>
-          Mantente informado con las últimas noticias y novedades
-          del sector agropecuario.
+    <section class="section-hero section-hero--noticias">
+      <div class="section-hero-inner">
+        <p class="section-hero-kicker">Actualidad agropecuaria</p>
+        <h1>Noticias</h1>
+        <p class="section-hero-description">
+          Mantente informado con las últimas noticias y novedades del sector agropecuario.
         </p>
-
-        @if (autenticacion.esAdministrador()) {
-        <button class="add-news-button" type="button" (click)="abrirFormulario()">Agregar noticia</button>
-        }
-
       </div>
-
     </section>
 
-    @if (formularioVisible && autenticacion.esAdministrador()) {
-    <section class="news-form-shell shell" aria-labelledby="agregar-noticia">
-      <div class="form-heading">
-        <div><p class="section-eyebrow">Administración</p><h2 id="agregar-noticia">Agregar noticia</h2></div>
-        <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario"><app-icono nombre="cerrar" /></button>
-      </div>
-      <form class="news-form" (ngSubmit)="agregarNoticia()">
-        <label>Título<input [(ngModel)]="nuevaNoticia.titulo" name="titulo" required /></label>
-        <label>Categoría<select [(ngModel)]="nuevaNoticia.categoria" name="categoria">@for (categoria of categorias; track categoria) { <option [value]="categoria">{{ categoria }}</option> }</select></label>
-        <label>Fecha<input [(ngModel)]="nuevaNoticia.fecha" name="fecha" type="date" required /></label>
-        <label>Fuente<input [(ngModel)]="nuevaNoticia.fuente" name="fuente" required /></label>
-        <label class="form-full">Descripción<textarea [(ngModel)]="nuevaNoticia.resumen" name="resumen" rows="4" required></textarea></label>
-        <label class="form-full">Imagen<input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="subiendo() || publicando()" (change)="cargarImagen($event)" /></label>
-        @if (subiendo()) { <p role="status">Subiendo imagen…</p> }
-        @if (nuevaNoticia.imagen) { <img class="form-preview" [src]="nuevaNoticia.imagen" alt="Vista previa de la noticia" /> }
-        @if (mensajeFormulario) { <p class="form-error" role="alert">{{ mensajeFormulario }}</p> }
-        <div class="form-actions"><button type="button" class="secondary-button" (click)="cancelarFormulario()">Cancelar</button><button type="submit" class="submit-news">Publicar noticia</button></div>
-      </form>
-    </section>
-    }
-
-
-    <!-- =====================================================
-         CONTENIDO PRINCIPAL
-    ====================================================== -->
-
-    <section class="news-layout shell">
-
-
-      <!-- =================================================
-           FILTROS
-      ================================================== -->
-
-      <aside class="filter-panel">
-
-        <div class="filter-heading">
-
-          <span>
-            EXPLORAR
-          </span>
-
-          <h2>
-            Categorías
-          </h2>
-
-        </div>
-
-
-        @for (categoria of categorias; track categoria) {
-
-          <label class="category">
-
-            <input
-              type="checkbox"
-              [checked]="seleccionadas.has(categoria)"
-              (change)="toggleCategoria(categoria)"
-            />
-
-            <span class="checkmark"></span>
-
-            <span class="category-name">
-              {{ categoria }}
-            </span>
-
-          </label>
-
-        }
-
-      </aside>
-
-
-      <!-- =================================================
-           NOTICIAS
-      ================================================== -->
-
-      <section class="news-content">
-
-
-        <!-- BUSCADOR -->
-
-        <div class="search-box">
-
-          <span
-            class="search-icon"
-            aria-hidden="true">
-            <app-icono nombre="buscar" />
-          </span>
-
+    <section class="section-panel" aria-label="Buscar y consultar noticias">
+      <div class="section-panel-toolbar">
+        <label class="section-panel-search">
+          <app-icono nombre="buscar" />
           <input
             type="search"
-            placeholder="Buscar noticias..."
+            placeholder="Buscar noticias…"
+            aria-label="Buscar noticias"
             [value]="termino"
             (input)="actualizarBusqueda($event)"
           />
+        </label>
+        @if (autenticacion.esAdministrador()) {
+          <button
+            class="section-panel-action"
+            type="button"
+            [attr.aria-expanded]="formularioVisible"
+            (click)="abrirFormulario()"
+          >
+            Agregar noticia
+          </button>
+        }
+      </div>
 
-        </div>
+      @if (formularioVisible && autenticacion.esAdministrador()) {
+        <section class="news-form-shell" aria-labelledby="agregar-noticia">
+          <div class="form-heading">
+            <div><p class="section-eyebrow">Administración</p><h2 id="agregar-noticia">Agregar noticia</h2></div>
+            <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">
+              <app-icono nombre="cerrar" />
+            </button>
+          </div>
+          <form class="news-form" (ngSubmit)="agregarNoticia()">
+            <label>Título<input [(ngModel)]="nuevaNoticia.titulo" name="titulo" required /></label>
+            <label>Categoría<select [(ngModel)]="nuevaNoticia.categoria" name="categoria">@for (categoria of categorias; track categoria) { <option [value]="categoria">{{ categoria }}</option> }</select></label>
+            <label>Fecha<input [(ngModel)]="nuevaNoticia.fecha" name="fecha" type="date" required /></label>
+            <label>Fuente<input [(ngModel)]="nuevaNoticia.fuente" name="fuente" required /></label>
+            <label class="form-full">Descripción<textarea [(ngModel)]="nuevaNoticia.resumen" name="resumen" rows="4" required></textarea></label>
+            <label class="form-full">Imagen<input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="subiendo() || publicando()" (change)="cargarImagen($event)" /></label>
+            @if (subiendo()) { <p role="status">Subiendo imagen…</p> }
+            @if (nuevaNoticia.imagen) { <img class="form-preview" [src]="nuevaNoticia.imagen" alt="Vista previa de la noticia" /> }
+            @if (mensajeFormulario) { <p class="form-error" role="alert">{{ mensajeFormulario }}</p> }
+            <div class="form-actions"><button type="button" class="secondary-button" (click)="cancelarFormulario()">Cancelar</button><button type="submit" class="submit-news">Publicar noticia</button></div>
+          </form>
+        </section>
+      }
 
 
-        <!-- ENCABEZADO -->
+      <!-- =====================================================
+           CONTENIDO PRINCIPAL
+      ====================================================== -->
 
-        <div class="content-heading">
+      <div class="news-layout">
 
-          <div>
 
-            <p class="section-eyebrow">
-              ACTUALIDAD AGROPECUARIA
-            </p>
+        <!-- =================================================
+             FILTROS
+        ================================================== -->
+
+        <aside class="filter-panel">
+
+          <div class="filter-heading">
+
+            <span>
+              EXPLORAR
+            </span>
 
             <h2>
-              Últimas noticias
+              Categorías
             </h2>
 
           </div>
 
-          <span class="results">
-            {{ noticiasFiltradas.length }}
-            {{ noticiasFiltradas.length === 1 ? 'resultado' : 'resultados' }}
-          </span>
 
-        </div>
+          @for (categoria of categorias; track categoria) {
+
+            <label class="category">
+
+              <input
+                type="checkbox"
+                [checked]="seleccionadas.has(categoria)"
+                (change)="toggleCategoria(categoria)"
+              />
+
+              <span class="checkmark"></span>
+
+              <span class="category-name">
+                {{ categoria }}
+              </span>
+
+            </label>
+
+          }
+
+        </aside>
 
 
         <!-- =================================================
-             TARJETAS
+             NOTICIAS
         ================================================== -->
 
-        @if (noticiasFiltradas.length) {
+        <section class="news-content">
 
-          <div class="news-grid">
 
-            @for (noticia of noticiasFiltradas; track noticia.id) {
+          <!-- ENCABEZADO -->
 
-              <a
-                class="news-card"
-                [routerLink]="['/noticias', noticia.id]"
-              >
+          <div class="content-heading">
 
-                <!-- Imagen -->
+            <div>
 
-                <div
-                  class="news-image"
-                >
+              <p class="section-eyebrow">
+                ACTUALIDAD AGROPECUARIA
+              </p>
 
-                  <img [src]="noticia.imagen" [alt]="'Imagen de ' + noticia.titulo" />
+              <h2>
+                Últimas noticias
+              </h2>
 
-                  <span class="category-badge">
-                    {{ noticia.categoria }}
-                  </span>
+            </div>
 
+            <span class="results">
+              {{ noticiasFiltradas.length }}
+              {{ noticiasFiltradas.length === 1 ? 'resultado' : 'resultados' }}
+            </span>
+
+          </div>
+
+
+          <!-- =================================================
+               TARJETAS
+          ================================================== -->
+
+          @if (noticiasFiltradas.length) {
+
+            <div class="news-grid publication-grid">
+              @for (noticia of noticiasFiltradas; track noticia.id) {
+                <a class="news-card publication-card" [routerLink]="['/noticias', noticia.id]">
+                  <app-portada-publicacion [imagen]="noticia.imagen" accion="Leer noticia" iconoAccion="avanzar" />
+                  <h3 class="publication-title">{{ noticia.titulo }}</h3>
+                  <div class="publication-meta">
+                    <span>{{ noticia.categoria }}</span>
+                    @if (noticia.fecha) { <time>{{ noticia.fecha }}</time> }
+                    @if (noticia.fuente) { <span>{{ noticia.fuente }}</span> }
+                  </div>
+                  <p class="publication-excerpt">{{ noticia.resumen }}</p>
+                </a>
+              }
+            </div>
+
+          }
+
+          @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <app-icono nombre="buscar" />
+              </div>
+
+              <strong>
+                No encontramos noticias
+              </strong>
+
+              <span>
+                Prueba con otra palabra o selecciona
+                una categoría diferente.
+              </span>
+
+            </div>
+
+          }
+
+        </section>
+
+
+        <!-- =================================================
+             ÚLTIMAS NOTICIAS
+        ================================================== -->
+
+        <aside class="latest-panel">
+
+          <div class="latest-heading">
+
+            <span>
+              ACTUALIDAD
+            </span>
+
+            <h2>
+              Más recientes
+            </h2>
+
+          </div>
+
+
+          <ol>
+
+            @for (
+              noticia of noticias.slice(0, 5);
+              track noticia.id
+            ) {
+
+              <li>
+
+                <div class="latest-number">
+                  {{ $index + 1 }}
                 </div>
 
-
-                <!-- Contenido -->
-
-                <div class="news-copy">
+                <div class="latest-copy">
 
                   <time>
                     {{ noticia.fecha }}
                   </time>
 
-                  <small class="news-source">Fuente: {{ noticia.fuente }}</small>
-
-                  <h3>
+                  <span>
                     {{ noticia.titulo }}
-                  </h3>
-
-                  <p>
-                    {{ noticia.resumen }}
-                  </p>
-
-                  <span class="read-more">
-                    Leer noticia
-                    <strong><app-icono nombre="avanzar" /></strong>
                   </span>
 
                 </div>
 
-              </a>
+              </li>
 
             }
 
-          </div>
+          </ol>
 
-        }
+        </aside>
 
-        @else {
-
-          <div class="empty-state">
-
-            <div class="empty-icon">
-              <app-icono nombre="buscar" />
-            </div>
-
-            <strong>
-              No encontramos noticias
-            </strong>
-
-            <span>
-              Prueba con otra palabra o selecciona
-              una categoría diferente.
-            </span>
-
-          </div>
-
-        }
-
-      </section>
-
-
-      <!-- =================================================
-           ÚLTIMAS NOTICIAS
-      ================================================== -->
-
-      <aside class="latest-panel">
-
-        <div class="latest-heading">
-
-          <span>
-            ACTUALIDAD
-          </span>
-
-          <h2>
-            Más recientes
-          </h2>
-
-        </div>
-
-
-        <ol>
-
-          @for (
-            noticia of noticias.slice(0, 5);
-            track noticia.id
-          ) {
-
-            <li>
-
-              <div class="latest-number">
-                {{ $index + 1 }}
-              </div>
-
-              <div class="latest-copy">
-
-                <time>
-                  {{ noticia.fecha }}
-                </time>
-
-                <span>
-                  {{ noticia.titulo }}
-                </span>
-
-              </div>
-
-            </li>
-
-          }
-
-        </ol>
-
-      </aside>
-
+      </div>
     </section>
 
 

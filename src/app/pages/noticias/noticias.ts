@@ -3,6 +3,7 @@ import { finalize, forkJoin } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { PortadaPublicacionComponent } from '../../shared/portada-publicacion/portada-publicacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
 import { IconoComponent } from '../../shared/icono';
@@ -24,7 +25,15 @@ interface Noticia {
 @Component({
   selector: 'app-noticias',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    PortadaPublicacionComponent,
+    SiteHeaderComponent,
+    SiteFooterComponent,
+    IconoComponent,
+  ],
   templateUrl: './noticias.html',
   styleUrl: './noticias.css',
 })
@@ -134,6 +143,6 @@ export class NoticiasComponent implements OnInit {
     const fecha = item.publicada_en || item.fecha_creacion;
     return { id: item.id, categoria: this.catalogo.find((c) => c.id === item.categoria_id)?.nombre ?? 'Sin categoría',
       fecha: fecha ? new Date(fecha).toLocaleDateString('es-CO', { timeZone: 'UTC' }) : '', titulo: item.titulo,
-      resumen: item.resumen, fuente: item.fuente ?? '', imagen: item.imagen_url || 'assets/images/campo_verde.jpg' };
+      resumen: item.resumen, fuente: item.fuente ?? '', imagen: item.imagen_url ?? '' };
   }
 }

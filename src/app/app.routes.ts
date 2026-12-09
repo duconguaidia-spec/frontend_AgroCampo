@@ -41,7 +41,7 @@ export const routes: Routes = [
   { path: 'noticias', component: NoticiasComponent, canActivate: [accesoGuard], title: 'AgroCampo | Noticias' },
   { path: 'noticias/:id', component: NoticiaDetalleComponent, canActivate: [accesoGuard], title: 'AgroCampo | Noticia' },
   { path: 'foro', component: ForoComponent, canActivate: [accesoGuard], title: 'AgroCampo | Foro' },
-  { path: 'videos-explicativos', component: VideosExplicativosComponent, canActivate: [accesoGuard], title: 'AgroCampo | Videos explicativos' },
+  { path: 'videos-explicativos', component: VideosExplicativosComponent, canActivate: [accesoGuard], title: 'AgroCampo | Contenido' },
   { path: 'perfil', component: PerfilComponent, canActivate: [accesoGuard], title: 'AgroCampo | Perfil' },
   { path: 'ayuda-soporte', component: AyudaSoporteComponent, canActivate: [accesoGuard], title: 'AgroCampo | Ayuda y soporte' },
   { path: 'mas-informacion', component: MasInformacionComponent, title: 'AgroCampo | Más información' },
