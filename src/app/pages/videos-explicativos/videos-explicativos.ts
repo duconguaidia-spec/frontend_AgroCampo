@@ -1,147 +1,210 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { finalize } from 'rxjs';
+import { PortadaPublicacionComponent } from '../../shared/portada-publicacion/portada-publicacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
-import { FormsModule } from '@angular/forms';
+import { IconoComponent } from '../../shared/icono';
 import { AutenticacionService } from '../../services/autenticacion';
+import { CategoriaApi, ModulosService, VideoApi, mensajeApi } from '../../services/modulos';
 
-interface Video {
-  id: number;
-  categoria: 'Cultivos' | 'Ganadería' | 'Maquinaria' | 'Plagas';
+interface VistaVideo {
   titulo: string;
-  descripcion: string;
-  imagen: string;
   enlace: string;
+  youtube: SafeResourceUrl | null;
+  directo: boolean;
 }
 
-const CLAVE_ALMACENAMIENTO = 'agrocampo_videos';
+function urlWeb(enlace: string): URL | null {
+  try {
+    const url = new URL(enlace);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function idYoutube(url: URL | null): string {
+  if (!url) return '';
+
+  const dominio = url.hostname.replace(/^(?:www\.|m\.|music\.)/, '');
+  const [, ruta, segmento] = url.pathname.split('/');
+  let id: string | null | undefined;
+  if (dominio === 'youtu.be') {
+    id = ruta;
+  } else if (dominio === 'youtube.com' || dominio === 'youtube-nocookie.com') {
+    if (ruta === 'watch') id = url.searchParams.get('v');
+    else if (['shorts', 'live', 'embed', 'v'].includes(ruta)) id = segmento;
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
+}
+
+function miniaturaYoutube(id: string): string {
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+}
+
+function normalizar(texto: string): string {
+  return texto.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+}
 
 @Component({
   selector: 'app-videos-explicativos',
-  standalone: true,
-  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [
+    FormsModule,
+    PortadaPublicacionComponent,
+    SiteHeaderComponent,
+    SiteFooterComponent,
+    IconoComponent,
+  ],
   templateUrl: './videos-explicativos.html',
   styleUrl: './videos-explicativos.css',
 })
 export class VideosExplicativosComponent implements OnInit {
-  protected readonly categorias = [
-    'Todo',
-    'Cultivos',
-    'Ganadería',
-    'Maquinaria',
-    'Plagas',
-  ] as const;
-  protected categoriaActiva: (typeof this.categorias)[number] = 'Todo';
+  private readonly api = inject(ModulosService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly sanitizador = inject(DomSanitizer);
+  protected readonly autenticacion = inject(AutenticacionService);
+  protected readonly catalogo = signal<CategoriaApi[]>([]);
+  private readonly videos = signal<VideoApi[]>([]);
+  protected readonly vista = signal<VistaVideo | null>(null);
+  protected readonly errorReproduccion = signal(false);
+  private readonly videosConPortada = computed(() =>
+    this.videos().map((item) => {
+      const youtube = idYoutube(urlWeb(item.url_video));
+      return {
+        id: item.id,
+        titulo: item.titulo,
+        descripcion: item.descripcion ?? '',
+        enlace: item.url_video,
+        imagen: item.imagen_url?.trim() ?? '',
+        miniatura: miniaturaYoutube(youtube),
+        categoria:
+          this.catalogo().find((cat) => cat.id === item.categoria_id)?.nombre ?? 'Sin categoría',
+      };
+    }),
+  );
+  protected readonly errorApi = signal('');
+  protected readonly errorVideos = signal('');
+  protected readonly errorCategorias = signal('');
+  protected readonly cargandoVideos = signal(true);
+  protected readonly guardando = signal(false);
+  protected categoriaActiva = 'Todo';
   protected termino = '';
   protected formularioVisible = false;
   protected confirmacionVisible = false;
-  protected mensajeFormulario = '';
-  protected nuevoVideo: Omit<Video, 'id' | 'imagen'> = { categoria: 'Cultivos', titulo: '', descripcion: '', enlace: '' };
+  protected nuevoVideo = { categoria: '', titulo: '', descripcion: '', enlace: '' };
 
-  protected videos: Video[] = [
-    {
-      id: 1,
-      categoria: 'Cultivos',
-      titulo: '¿Cuántas veces hay que abonar el maíz?',
-      descripcion:
-        'Consejos prácticos para planificar la fertilización y favorecer una cosecha sana de maíz.',
-      imagen: 'maiz',
-      enlace: 'https://www.youtube.com/results?search_query=cuantas+veces+abonar+maiz',
-    },
-    {
-      id: 2,
-      categoria: 'Cultivos',
-      titulo: 'Recomendaciones para el cultivo óptimo de lechuga',
-      descripcion: 'Aprende sobre clima, riego y nutrientes para obtener lechugas más vigorosas.',
-      imagen: 'lechuga',
-      enlace: 'https://www.youtube.com/results?search_query=cultivo+de+lechuga+recomendaciones',
-    },
-    {
-      id: 3,
-      categoria: 'Ganadería',
-      titulo: 'Manejo responsable del ganado bovino',
-      descripcion: 'Buenas prácticas para cuidar el bienestar y la productividad de tu hato.',
-      imagen: 'ganado',
-      enlace: 'https://www.youtube.com/results?search_query=manejo+de+ganado+bovino',
-    },
-    {
-      id: 4,
-      categoria: 'Plagas',
-      titulo: 'Cómo identificar plagas en tus cultivos',
-      descripcion: 'Señales tempranas y acciones preventivas para proteger tu siembra.',
-      imagen: 'plagas',
-      enlace: 'https://www.youtube.com/results?search_query=identificar+plagas+en+cultivos',
-    },
-  ];
-
-  constructor(protected readonly autenticacion: AutenticacionService) {}
-
-  ngOnInit(): void {
-    this.cargarVideos();
+  get categorias(): string[] {
+    return ['Todo', ...this.catalogo().map((item) => item.nombre)];
   }
 
-  protected get videosFiltrados(): Video[] {
-    const termino = this.termino.trim().toLocaleLowerCase();
-    return this.videos.filter(
+  ngOnInit(): void {
+    this.api.listar<CategoriaApi>('categorias-contenido').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (categorias) => this.catalogo.set(categorias.filter((item) => item.activo && item.tipo === 'video')),
+      error: (error) => this.errorCategorias.set(mensajeApi(error, 'No fue posible cargar las categorías de video.')),
+    });
+    this.api.listarVideosActivos().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.cargandoVideos.set(false)),
+    ).subscribe({
+      next: (videos) => this.videos.set([...videos].sort((a, b) => b.id - a.id)),
+      error: (error) => this.errorVideos.set(mensajeApi(error, 'No fue posible cargar los videos.')),
+    });
+  }
+
+  get videosFiltrados() {
+    const termino = normalizar(this.termino);
+    return this.videosConPortada().filter(
       (video) =>
         (this.categoriaActiva === 'Todo' || video.categoria === this.categoriaActiva) &&
-        (!termino ||
-          `${video.titulo} ${video.descripcion} ${video.categoria}`
-            .toLocaleLowerCase()
-            .includes(termino)),
+        normalizar(`${video.titulo} ${video.descripcion} ${video.categoria}`).includes(termino),
     );
   }
 
-  protected seleccionarCategoria(categoria: (typeof this.categorias)[number]): void {
-    this.categoriaActiva = categoria;
+  protected get portadaVideoNuevo(): string {
+    return miniaturaYoutube(idYoutube(urlWeb(this.nuevoVideo.enlace)));
   }
 
-  protected actualizarBusqueda(event: Event): void {
+  protected abrirVideo(titulo: string, enlace: string, visor: HTMLDialogElement): void {
+    const url = urlWeb(enlace);
+    const id = idYoutube(url);
+    this.errorReproduccion.set(false);
+    this.vista.set({
+      titulo, enlace,
+      youtube: id ? this.sanitizador.bypassSecurityTrustResourceUrl(`https://www.youtube-nocookie.com/embed/${id}`) : null,
+      directo: url !== null && /\.(mp4|m4v|webm|ogv|ogg)$/i.test(url.pathname),
+    });
+    visor.showModal();
+  }
+
+  protected cerrarVisor(): void {
+    this.vista.set(null);
+  }
+
+  seleccionarCategoria(categoria: string): void {
+    this.categoriaActiva = categoria;
+  }
+  actualizarBusqueda(event: Event): void {
     this.termino = (event.target as HTMLInputElement).value;
   }
 
-  protected abrirFormulario(): void {
+  abrirFormulario(): void {
+    this.errorApi.set('');
+    this.nuevoVideo.categoria ||= this.catalogo()[0]?.nombre ?? '';
     this.formularioVisible = true;
-    this.mensajeFormulario = '';
   }
 
-  protected revisarVideo(): void {
-    if (!this.nuevoVideo.titulo.trim() || !this.nuevoVideo.descripcion.trim() || !this.nuevoVideo.enlace.trim()) {
-      this.mensajeFormulario = 'Completa el título, la descripción y el enlace del video.';
+  revisarVideo(): void {
+    const { categoria, titulo, descripcion, enlace } = this.nuevoVideo;
+    if (
+      !categoria ||
+      !titulo.trim() ||
+      !descripcion.trim() ||
+      !urlWeb(enlace)
+    ) {
+      this.errorApi.set(
+        'Selecciona una categoría y completa el título, la descripción y el enlace HTTP o HTTPS.',
+      );
       return;
     }
+    this.errorApi.set('');
     this.confirmacionVisible = true;
   }
 
-  protected publicarVideo(): void {
-    this.videos = [{ ...this.nuevoVideo, id: Date.now(), imagen: 'custom' }, ...this.videos];
-    this.guardarVideos();
-    this.nuevoVideo = { categoria: 'Cultivos', titulo: '', descripcion: '', enlace: '' };
-    this.confirmacionVisible = false;
+  publicarVideo(): void {
+    if (this.guardando()) return;
+    const { titulo, descripcion, enlace } = this.nuevoVideo;
+    const categoria = this.catalogo().find((item) => item.nombre === this.nuevoVideo.categoria);
+    if (!categoria) return;
+    this.guardando.set(true);
+    this.api
+      .crear<VideoApi>('videos', {
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim(),
+        url_video: enlace.trim(),
+        categoria_id: categoria.id,
+      })
+      .pipe(finalize(() => this.guardando.set(false)))
+      .subscribe({
+        next: (video) => {
+          this.videos.update((items) => [video, ...items.filter((item) => item.id !== video.id)]);
+          this.categoriaActiva = 'Todo';
+          this.termino = '';
+          this.nuevoVideo = { categoria: '', titulo: '', descripcion: '', enlace: '' };
+          this.cancelarFormulario();
+        },
+        error: (error) => {
+          this.confirmacionVisible = false;
+          this.errorApi.set(mensajeApi(error, 'No fue posible publicar el video.'));
+        },
+      });
+  }
+
+  cancelarFormulario(): void {
     this.formularioVisible = false;
-  }
-
-  protected cancelarFormulario(): void {
-    this.formularioVisible = false;
     this.confirmacionVisible = false;
-    this.mensajeFormulario = '';
-  }
-
-  private cargarVideos(): void {
-    const datosGuardados = localStorage.getItem(CLAVE_ALMACENAMIENTO);
-    if (datosGuardados) {
-      try {
-        this.videos = JSON.parse(datosGuardados);
-      } catch {
-        // Si el JSON almacenado está corrupto, se conservan los videos por defecto.
-      }
-    } else {
-      // Primera vez: se guardan los videos por defecto para que persistan desde el inicio.
-      this.guardarVideos();
-    }
-  }
-
-  private guardarVideos(): void {
-    localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(this.videos));
+    this.errorApi.set('');
   }
 }

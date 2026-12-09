@@ -30,7 +30,7 @@
           <!-- Card 1: Ubicación -->
           <article class="info-card">
             <div class="card-icon-wrapper pin-icon">
-              <span class="card-icon">📍</span>
+              <app-icono nombre="ubicacion" />
             </div>
             <div class="card-body">
               <h3 class="card-title">Ubicación:</h3>
@@ -50,10 +50,18 @@
             </div>
           </article>
 
+          <article class="info-card">
+            <div class="card-icon-wrapper pin-icon"><app-icono nombre="ciudad" /></div>
+            <div class="card-body">
+              <h3 class="card-title">Ciudad:</h3>
+              <input type="text" class="pill-input card-input" [(ngModel)]="ciudad" placeholder="Escribe la ciudad" />
+            </div>
+          </article>
+
           <!-- Card 2: Horarios -->
           <article class="info-card">
             <div class="card-icon-wrapper clock-icon">
-              <span class="card-icon">🕒</span>
+              <app-icono nombre="reloj" />
             </div>
             <div class="card-body">
               <h3 class="card-title">Horarios:</h3>
@@ -69,7 +77,7 @@
           <!-- Card 3: Teléfono -->
           <article class="info-card">
             <div class="card-icon-wrapper phone-icon">
-              <span class="card-icon">📞</span>
+              <app-icono nombre="telefono" />
             </div>
             <div class="card-body">
               <h3 class="card-title">Teléfono:</h3>
@@ -125,8 +133,9 @@
                     class="btn-delete-prod"
                     (click)="eliminarProducto(prod.id)"
                     title="Eliminar producto"
+                    aria-label="Eliminar producto"
                   >
-                    ✕
+                    <app-icono nombre="cerrar" />
                   </button>
                 }
 
@@ -136,17 +145,17 @@
                   } @else if (prod.tipo === 'bravecto') {
                     <div class="mock-bravecto-box">
                       <div class="bravecto-top-tag">BRAVECTO</div>
-                      <div class="bravecto-circle-dog">🐶</div>
+                      <div class="bravecto-circle-dog"><app-icono nombre="perro" /></div>
                       <div class="bravecto-bottom-bar"></div>
                     </div>
                   } @else if (prod.tipo === 'nexgard') {
                     <div class="mock-nexgard-box">
                       <div class="nexgard-header">NexGard<br/><small>SPECTRA</small></div>
-                      <div class="nexgard-inner">🐕</div>
+                      <div class="nexgard-inner"><app-icono nombre="perro" /></div>
                     </div>
                   } @else {
                     <div class="mock-default-box">
-                      <span>📦</span>
+                      <app-icono nombre="paquete" />
                     </div>
                   }
                 </div>
@@ -161,7 +170,7 @@
             <article class="product-item-card add-product-card" (click)="prepararNuevoProducto()" tabindex="0" role="button" (keydown.enter)="prepararNuevoProducto()" aria-label="Agregar un nuevo producto">
               <div class="add-product-inner">
                 <span class="add-title">Nuevo producto</span>
-                <span class="add-plus-symbol">+</span>
+                <span class="add-plus-symbol"><app-icono nombre="mas" /></span>
               </div>
             </article>
 
@@ -172,12 +181,13 @@
                   <img [src]="nuevaImagen" alt="Vista previa" class="preview-img" />
                 } @else {
                   <span class="upload-text">Imagen del producto</span>
-                  <span class="upload-hint">📁 Clic para subir</span>
+                  <span class="upload-hint"><app-icono nombre="carpeta" /> Clic para subir</span>
                 }
                 <input
                   id="product-file-input"
                   type="file"
-                  accept="image/*"
+                  [disabled]="subiendoImagen || guardando"
+                  accept="image/png,image/jpeg,image/gif"
                   (change)="onImageSelected($event)"
                   style="display: none;"
                 />
@@ -221,12 +231,15 @@
 
         <!-- Bottom Action Button (Siguiente) -->
         <div class="actions-bottom-row">
+          @if (subiendoImagen) { <p role="status">Subiendo imagen del producto…</p> }
+          @if (mensajeError) { <p role="alert">{{ mensajeError }}</p> }
           <button
             type="button"
             class="btn-siguiente"
             (click)="guardarVeterinaria()"
+            [disabled]="guardando"
           >
-            Siguiente
+            {{ guardando ? 'Guardando…' : 'Siguiente' }}
           </button>
         </div>
       </div>
@@ -237,11 +250,11 @@
   @if (mostrarModal) {
     <div class="modal-backdrop" (click)="cerrarModalYVolver()">
       <div class="modal-card" (click)="$event.stopPropagation()">
-        <div class="modal-icon">✅</div>
+        <div class="modal-icon"><app-icono nombre="confirmacion-circulo" /></div>
         <h3>¡Registro Exitoso!</h3>
         <p>{{ mensajeExito }}</p>
-        <button type="button" class="btn-modal-ok" (click)="cerrarModalYVolver()">
-          Ir a Veterinarias
+        <button type="button" class="btn-modal-ok" (click)="abrirVeterinariaRegistrada()">
+          Ver veterinaria registrada
         </button>
       </div>
     </div>

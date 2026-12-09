@@ -1,0 +1,113 @@
+<header class="legal-header">
+  <a routerLink="/pagina-de-inicio" class="legal-brand" aria-label="AgroCampo, página de inicio">
+    <img src="assets/images/logo_agrocampo.png" alt="" width="48" height="48" />
+    <span>AgroCampo</span>
+  </a>
+  <a routerLink="/mas-informacion">Más información</a>
+</header>
+
+<main>
+  <article aria-labelledby="documento-titulo">
+    <h1 id="documento-titulo">{{ documento.titulo }}</h1>
+    <p class="version">Versión {{ documento.version }} · Actualizada el {{ documento.actualizado }}</p>
+
+    @switch (documento.tipo) {
+      @case ('terminos') {
+        <h2>Uso de AgroCampo</h2>
+        <p>AgroCampo ofrece información agropecuaria, estadísticas de subastas, un directorio veterinario y espacios de aprendizaje y discusión. Las funciones privadas requieren una cuenta y se habilitan según los permisos de cada perfil. Al crear una cuenta, puedes leer y aceptar estos términos por separado de la autorización de tratamiento de datos personales.</p>
+
+        <h2>Cuenta y participación</h2>
+        <p>Usa datos correctos, mantén tu cuenta actualizada y protege tu contraseña. Si sospechas que alguien accedió a tu cuenta, cambia la contraseña y avisa a soporte.</p>
+        <p>Conservas los derechos sobre tus publicaciones. Al compartirlas, permites a AgroCampo alojarlas y mostrarlas a las personas con acceso a la sección correspondiente para operar el servicio.</p>
+
+        <h2>Contenido y conductas prohibidas</h2>
+        <p>Estas reglas se aplican a publicaciones, comentarios, perfiles, reseñas, imágenes, videos y enlaces compartidos en AgroCampo. También se prohíbe cualquier otro contenido o conducta que infrinja la legislación aplicable.</p>
+        <ul>
+          <li><strong>Contenido sexual.</strong> Pornografía, contenido sexual explícito e imágenes íntimas difundidas sin permiso. También se prohíben el material de abuso o explotación sexual de menores de edad, los enlaces que den acceso a este material y cualquier conducta que fomente esos abusos.</li>
+          <li><strong>Acoso y discriminación.</strong> Amenazas, hostigamiento, intimidación, humillación dirigida, mensajes de odio e incitación a discriminar o atacar a una persona o un grupo.</li>
+          <li><strong>Violencia y maltrato animal.</strong> Contenido que incite a causar daño, promueva la crueldad contra los animales o difunda imágenes gráficas de violencia fuera de un contexto informativo, educativo o clínico pertinente.</li>
+          <li><strong>Fraude y actividades ilícitas.</strong> Estafas, suplantación de personas o de credenciales profesionales, promoción de transacciones ilegales y enlaces engañosos o maliciosos.</li>
+          <li><strong>Privacidad y derechos de autor.</strong> Divulgación de datos privados o sensibles de otras personas sin autorización o fundamento legal, y uso de obras ajenas sin el permiso correspondiente cuando sea exigible.</li>
+          <li><strong>Abuso del servicio.</strong> Mensajes masivos no solicitados, publicidad repetitiva e intentos de acceder a cuentas, sistemas o datos ajenos.</li>
+        </ul>
+        <p>Las publicaciones educativas o clínicas sobre salud animal deben aportar contexto y evitar detalles gráficos innecesarios. Si una imagen clínica pertinente es gráfica, avisa antes de mostrarla.</p>
+
+        <h2>Reportes y medidas de moderación</h2>
+        <p>Para reportar contenido, entra a <a routerLink="/ayuda-soporte">Ayuda y soporte</a> y elige <strong>Crear reporte</strong>. Identifica la sección, el título o enlace y explica qué regla se habría infringido. Si no puedes acceder a tu cuenta, escribe al correo de contacto de la <a [routerLink]="['/', documentos.privacidad.ruta]">Política de tratamiento de datos personales</a>.</p>
+        <p>Si encuentras material de posible abuso o explotación sexual de menores, repórtalo a las autoridades competentes y evita descargarlo, copiarlo o reenviarlo. En Colombia puedes consultar los <a href="https://www.icbf.gov.co/seguridad-digital">canales oficiales de orientación y denuncia del ICBF</a>.</p>
+        <p>AgroCampo puede ocultar o retirar contenido y restringir o suspender cuentas de forma proporcional a la gravedad, el riesgo y la reincidencia. En casos urgentes puede limitar temporalmente el acceso mientras revisa el reporte. La persona afectada puede solicitar una revisión por el mismo canal de soporte.</p>
+        <p>AgroCampo atenderá los requerimientos de las autoridades y pondrá hechos en su conocimiento cuando corresponda conforme a la ley. Cada persona responde por el contenido que comparte según la legislación aplicable y AgroCampo conserva las obligaciones que le corresponden.</p>
+
+        <h2>Estadísticas, directorio y servicios externos</h2>
+        <p>Los precios y las estadísticas son referencias informativas que corresponden a las fuentes y fechas indicadas. Confirma las cotizaciones con la entidad que las publica y verifica con cada veterinaria la disponibilidad, los precios y las condiciones de sus servicios. Para decisiones clínicas o técnicas, consulta al profesional correspondiente.</p>
+        <p>El directorio facilita el contacto directo con las veterinarias. Los pagos, reservas y acuerdos de prestación de servicios se gestionan directamente con cada proveedor. Al usar Google Maps se aplican también las <a href="https://www.google.com/intl/es-419/help/terms_maps/">condiciones de Google Maps</a>.</p>
+
+        <h2>Privacidad y cookies</h2>
+        <p>Consulta qué datos usamos y cómo ejercer tus derechos en la <a [routerLink]="['/', documentos.privacidad.ruta]">Política de tratamiento de datos personales</a>. La <a [routerLink]="['/', documentos.cookies.ruta]">Política de cookies</a> explica cómo se mantiene tu sesión y qué ocurre si activas el mapa de Google.</p>
+
+        <h2>Cambios y derechos</h2>
+        <p>Publicaremos los cambios con su versión y comunicaremos los cambios sustanciales antes de aplicarlos. Cuando corresponda, solicitaremos una nueva aceptación. Se aplica la legislación colombiana y puedes acudir a las autoridades competentes para ejercer los derechos que te reconoce la ley.</p>
+      }
+
+      @case ('privacidad') {
+        <h2>Responsable y contacto</h2>
+        <p>El responsable del tratamiento de datos personales es AgroCampo, con domicilio en Yopal, Casanare, Colombia.</p>
+        <ul>
+          <li>Dirección de contacto en Yopal - Casanare.</li>
+          <li>Correo para consultas y reclamos <a href="mailto:agrocampopaginaweb@gmail.com">agrocampopaginaweb&#64;gmail.com</a>.</li>
+          <li>Teléfono <a href="tel:+57 3238019290">323 801 9290</a>.</li>
+        </ul>
+
+        <h2>Datos y finalidades</h2>
+        <ul>
+          <li>Usamos el nombre, apellido, correo, tipo de usuario y teléfono opcional para crear y administrar la cuenta, gestionar el acceso y atender solicitudes relacionadas con el servicio.</li>
+          <li>Guardamos la contraseña en forma de hash y usamos el correo para verificar el acceso cuando solicitas recuperar tu contraseña.</li>
+          <li>Conservamos el ID de tu cuenta, las versiones de los documentos y la fecha de aceptación como constancia de las decisiones que tomas al registrarte.</li>
+          <li>Usamos los datos opcionales que agregues al perfil, como foto, ubicación o intereses, para mostrar la información de perfil y habilitar sus funciones.</li>
+          <li>Mostramos el contenido que publicas a las personas con acceso a la sección correspondiente. Si envías un reporte de soporte, usamos el identificador de tu cuenta y la descripción del problema para gestionar la incidencia.</li>
+          <li>Usamos un identificador temporal en la cookie de sesión para reconocer tu cuenta mientras está activa. Sus detalles están en la <a [routerLink]="['/', documentos.cookies.ruta]">Política de cookies</a>.</li>
+        </ul>
+        <p>El teléfono del registro y los datos adicionales del perfil son opcionales. Evita incluir contraseñas, datos sensibles o información de menores de edad en tus publicaciones o reportes de soporte.</p>
+
+        <h2>Proveedores y servicios externos</h2>
+        <p>Los proveedores que procesen datos por cuenta de AgroCampo deben hacerlo según las finalidades del servicio y las instrucciones del responsable. Si eliges cargar el mapa integrado, tu navegador se conecta con Google, que puede recibir datos técnicos de la conexión y tratar información según su <a href="https://policies.google.com/privacy?hl=es-419">Política de Privacidad</a>.</p>
+
+        <h2>Derechos y solicitudes</h2>
+        <p>Puedes acceder gratis a tus datos, actualizarlos o rectificarlos, solicitar prueba de tu autorización, conocer el uso que reciben y pedir su supresión o revocar la autorización cuando proceda. Puedes presentar una queja ante la Superintendencia de Industria y Comercio después de agotar el trámite de consulta o reclamo que corresponda.</p>
+        <p>Escribe al correo de contacto con tu nombre, un medio para responderte y una descripción de tu solicitud. Si tienes una cuenta, indica el correo asociado. En un reclamo, incluye los hechos y los documentos pertinentes. Si es necesario verificar tu identidad o representación, te indicaremos cómo hacerlo.</p>
+        <ul>
+          <li>Las consultas se atienden en hasta 10 días hábiles desde su recepción. Si hace falta más tiempo, se informarán los motivos y la fecha de respuesta antes de que venza el plazo, con hasta 5 días hábiles adicionales.</li>
+          <li>Los reclamos se atienden en hasta 15 días hábiles, contados desde el día siguiente a su recepción. Si hace falta más tiempo, se informarán los motivos y la fecha de respuesta antes de que venza el plazo, con hasta 8 días hábiles adicionales.</li>
+        </ul>
+
+        <h2>Conservación y vigencia</h2>
+        <p>Esta versión rige desde su publicación. La base de datos se mantiene mientras AgroCampo preste sus servicios y durante el plazo necesario para cumplir las obligaciones aplicables. Conservamos los datos personales durante el tiempo necesario para las finalidades informadas y las obligaciones que correspondan.</p>
+        <p>Comunicaremos los cambios sustanciales antes de aplicarlos y solicitaremos una nueva autorización cuando cambie la finalidad del tratamiento, según la normativa aplicable.</p>
+        <p><a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981">Ley 1581 de 2012</a> · <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=76608">Decreto 1074 de 2015</a></p>
+      }
+
+      @case ('cookies') {
+        <h2>Cookie de sesión</h2>
+        <p>Cuando inicias sesión correctamente, AgroCampo establece la cookie necesaria <code>agrocampo_sesion</code>. Contiene un identificador temporal que permite reconocer tu sesión para autenticar las solicitudes a las secciones protegidas.</p>
+        <dl>
+          <dt>Proveedor</dt>
+          <dd>AgroCampo, a través del servicio de autenticación.</dd>
+          <dt>Duración y alcance</dt>
+          <dd>Hasta 8 horas desde el inicio de sesión. Se usa en las solicitudes a la API de AgroCampo. Al cerrar sesión correctamente, el servidor invalida la sesión y pide al navegador eliminar la cookie.</dd>
+        </dl>
+
+        <h2>Mapa opcional y sitios externos</h2>
+        <p>Cuando el mapa integrado está disponible, se carga solo si eliges <strong>Cargar mapa de Google</strong> en el directorio. Al activarlo, el navegador contacta a Google y puede compartir datos técnicos como la dirección IP. Google puede usar cookies u otras tecnologías según su <a href="https://policies.google.com/privacy?hl=es-419">Política de Privacidad</a> y las opciones de tu navegador. Puedes consultar el listado de veterinarias sin activar el mapa.</p>
+        <p>Los sitios que abras mediante enlaces externos, como Google Maps o YouTube, gestionan sus propias cookies. Los recursos externos, como ciertas imágenes, pueden conectar tu navegador con el sitio que los aloja. AgroCampo no configura cookies propias de publicidad ni de analítica.</p>
+
+        <h2>Cómo controlar las cookies</h2>
+        <p>Puedes borrar o bloquear las cookies en la configuración de tu navegador. Si bloqueas la cookie de sesión, las áreas que requieren una cuenta pueden dejar de funcionar. Las páginas públicas siguen disponibles. Para cerrar el mapa, sal del directorio. Puedes borrar los datos que Google haya guardado desde los ajustes del navegador.</p>
+        <p>La aceptación de los términos y la autorización de datos del registro son independientes de la decisión de cargar el mapa. Para consultas sobre tus datos y los canales de atención, revisa la <a [routerLink]="['/', documentos.privacidad.ruta]">Política de tratamiento de datos personales</a>.</p>
+      }
+    }
+  </article>
+</main>
+
+<footer class="legal-footer">
+  <app-enlaces-legales />
+</footer>

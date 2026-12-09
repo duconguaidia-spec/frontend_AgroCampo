@@ -10,41 +10,8 @@
   width: min(1240px, calc(100% - 44px));
   margin: auto;
 }
-.vet-hero {
-  padding: 75px 22px 120px;
-  color: #fff;
-  background:
-    linear-gradient(105deg, rgba(3, 21, 46, 0.96), rgba(6, 36, 74, 0.82)),
-    url("/assets/images/campo-verde.jpg") center/cover;
-}
-.vet-hero p {
-  color: #7ce79d;
-  font-size: 0.74rem;
-  font-weight: 900;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-.vet-hero h1 {
-  max-width: 800px;
-  margin: 15px 0;
-  font-family: Georgia, serif;
-  font-size: clamp(2.5rem, 5vw, 4.3rem);
-  line-height: 1.04;
-}
-.vet-hero span {
-  display: block;
-  max-width: 760px;
-  color: rgba(255, 255, 255, 0.78);
-  line-height: 1.65;
-}
 .finder {
-  position: relative;
-  margin-top: -60px;
-  padding: 24px;
-  border: 1px solid #dfe8e3;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 18px 45px rgba(3, 21, 46, 0.09);
+  margin-bottom: 0;
 }
 .filters {
   display: grid;
@@ -95,6 +62,7 @@
 .google-map { position: absolute; inset: 0; z-index: 1; }
 .map-fallback { position: absolute; z-index: 2; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 40px; color: #06244a; background: linear-gradient(125deg, rgb(76 153 105 / 65%), rgb(247 237 175 / 58%)); text-align: center; }
 .map-fallback span { max-width: 300px; font-size: .84rem; line-height: 1.5; }
+.map-fallback a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .map-fallback button { border: 0; border-radius: 9px; padding: 11px 14px; color: #fff; background: #06244a; font-weight: 800; cursor: pointer; }
 .map-grid {
   position: absolute;
@@ -167,6 +135,17 @@
   color: #718096;
   font-size: 0.78rem;
 }
+.registrar{
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 13px;
+  color: #fff;
+  background: var(--pin-color, #21c45b);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
 .register,
 .vet-actions a {
   border: 0;
@@ -195,13 +174,18 @@
   box-shadow: 0 10px 25px rgba(3, 21, 46, 0.08);
 }
 .vet-logo {
+  --tamano-icono: 24px;
   display: grid;
   width: 46px;
   height: 46px;
   place-items: center;
   border-radius: 13px;
   color: #fff;
-  font-weight: 900;
+}
+
+.filters label app-icono,
+.vet-info p app-icono {
+  color: #16508d;
 }
 .vet-info h3 {
   margin: 0 0 4px;
@@ -284,17 +268,10 @@
   }
 }
 @media (max-width: 600px) {
-  .finder {
-    width: calc(100% - 28px);
-    padding: 16px;
-  }
   .vet-card {
     grid-template-columns: auto 1fr;
   }
   .vet-actions {
     grid-column: 2;
-  }
-  .vet-hero {
-    padding-bottom: 105px;
   }
 }

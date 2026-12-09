@@ -1,64 +1,102 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule, registerLocaleData } from '@angular/common';
+import localeEsCo from '@angular/common/locales/es-CO';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
-import { FormsModule } from '@angular/forms';
 import { AutenticacionService } from '../../services/autenticacion';
+import { IconoComponent } from '../../shared/icono';
+import { CategoriaApi, CotizacionGanado, ModulosService, mensajeApi } from '../../services/modulos';
 
-interface CategoriaPrecio {
-  sigla: string;
-  color: string;
+interface SubastaApi { id: number; fecha_subasta: string; nombre?: string; numero_externo?: number | null; }
+interface PanelEstadisticas {
+  ultima_carga: string | null;
+  revision: string;
+  categorias: CategoriaApi[];
+  subastas: SubastaApi[];
+  cotizaciones: CotizacionGanado[];
 }
 
-interface Subasta {
-  fecha: string;
-  valores: number[];
-}
+const colores = ['#69707a', '#9b6b48', '#ef8a29', '#2672ad', '#6372d8', '#df8d58', '#77702b', '#328064'];
+registerLocaleData(localeEsCo);
 
 @Component({
   selector: 'app-estadisticas',
-  standalone: true,
-  imports: [CommonModule, FormsModule, SiteHeaderComponent, SiteFooterComponent],
+  imports: [CommonModule, RouterLink, SiteHeaderComponent, SiteFooterComponent, IconoComponent],
   templateUrl: './estadisticas.html',
   styleUrl: './estadisticas.css',
 })
-export class EstadisticasComponent {
-  protected readonly categorias: CategoriaPrecio[] = [
-    { sigla: 'HL', color: '#69707a' }, { sigla: 'MC', color: '#9b6b48' }, { sigla: 'MG', color: '#ef8a29' },
-    { sigla: 'ML', color: '#898989' }, { sigla: 'NC', color: '#6372d8' }, { sigla: 'NG', color: '#df8d58' }, { sigla: 'VC', color: '#f2d360' },
-  ];
-  protected subastas: Subasta[] = [
-    { fecha: '26 feb 2026', valores: [8043, 9490, 8983, 10459, 7612, 7719, 6759] },
-    { fecha: '24 feb 2026', valores: [7444, 8288, 9403, 10190, 7494, 8032, 6188] },
-    { fecha: '19 feb 2026', valores: [8310, 9032, 9400, 11000, 7253, 7410, 6455] },
-    { fecha: '17 feb 2026', valores: [8142, 8683, 9067, 10710, 7325, 8169, 5905] },
-  ];
-  protected readonly maximo = 12000;
-  protected exportMessage = '';
-  protected mensajeActualizacion = '';
-  protected subastaSeleccionada = 0;
-  protected categoriaSeleccionada = 0;
-  protected nuevoValor = 8043;
-  protected nuevaFecha = '26 feb 2026';
+export class EstadisticasComponent implements OnInit {
+  protected readonly autenticacion = inject(AutenticacionService);
+  private readonly api = inject(ModulosService);
+  private readonly panel = signal<PanelEstadisticas | null>(null);
+  protected readonly ultimaCarga = computed(() => this.panel()?.ultima_carga ?? null);
+  protected readonly error = signal('');
+  protected readonly exportMessage = signal('');
+  protected readonly mensajeActualizacion = signal('');
+  protected readonly sincronizando = signal(false);
+  protected readonly exportando = signal(false);
+  protected readonly categorias = computed(() => (this.panel()?.categorias ?? []).map((categoria, i) => ({
+    id: categoria.id,
+    nombre: categoria.nombre,
+    sigla: categoria.nombre.split(/\s+/).filter((parte) => !/^de$/i.test(parte)).map((parte) => parte[0]).join('').toUpperCase(),
+    color: colores[i] ?? `hsl(${(i * 137.5) % 360} 55% 40%)`,
+  })));
+  protected readonly subastas = computed(() => {
+    const panel = this.panel();
+    if (!panel) return [];
+    const precios = new Map(panel.cotizaciones.map((p) => [`${p.subasta_id}:${p.categoria_id}`, p.precio]));
+    return panel.subastas.map((subasta) => ({
+      ...subasta,
+      valores: this.categorias().map((c) => precios.get(`${subasta.id}:${c.id}`) ?? null),
+    }));
+  });
+  protected readonly anchoGrafica = computed(() => {
+    const grupos = this.subastas().length;
+    const barras = this.categorias().length;
+    const anchoGrupo = barras * 28 + Math.max(barras - 1, 0) * 5;
+    return Math.max(720, 70 + grupos * anchoGrupo + Math.max(grupos - 1, 0) * 20);
+  });
+  protected readonly valores = computed(() => this.subastas().flatMap((s) => s.valores).filter((valor): valor is number => valor !== null));
+  protected readonly promedio = computed(() => this.valores().length ? this.valores().reduce((a, b) => a + b, 0) / this.valores().length : null);
+  protected readonly mayor = computed(() => this.valores().length ? Math.max(...this.valores()) : null);
+  protected readonly maximo = computed(() => Math.max(1000, Math.ceil((this.mayor() ?? 0) / 1000) * 1000));
 
-  constructor(protected readonly autenticacion: AutenticacionService) {}
+  ngOnInit(): void { this.cargar(); }
 
-  protected exportar(formato: 'PDF' | 'Excel'): void {
-    this.exportMessage = `La exportación en ${formato} quedará disponible al conectar el módulo de reportes con la API.`;
+  private cargar(): void {
+    this.api.obtener<PanelEstadisticas>('estadisticas-ganado').subscribe({
+      next: (panel) => {
+        this.error.set('');
+        this.panel.set(panel);
+      },
+      error: (error) => this.error.set(mensajeApi(error, 'No fue posible cargar las cotizaciones.')),
+    });
   }
 
-  protected actualizarEstadistica(): void {
-    if (!Number.isFinite(this.nuevoValor) || this.nuevoValor <= 0 || !this.nuevaFecha.trim()) {
-      this.mensajeActualizacion = 'Ingresa una fecha y un valor mayor que cero para actualizar el registro.';
-      return;
-    }
+  protected exportar(formato: 'pdf' | 'xlsx'): void {
+    const panel = this.panel();
+    if (this.exportando() || !panel?.cotizaciones.length) return;
+    this.exportando.set(true);
+    this.exportMessage.set('');
+    this.api.crear<{ id: number }>('reportes', { formato, revision: panel.revision }).pipe(finalize(() => this.exportando.set(false))).subscribe({
+      next: ({ id }) => this.exportMessage.set(`Reporte #${id} listo. Puedes descargarlo en Mis reportes.`),
+      error: (error) => {
+        this.exportMessage.set(mensajeApi(error, 'No fue posible registrar el reporte.'));
+        if (error.status === 409) this.cargar();
+      },
+    });
+  }
 
-    const subasta = this.subastas[this.subastaSeleccionada];
-    const valores = [...subasta.valores];
-    valores[this.categoriaSeleccionada] = this.nuevoValor;
-    this.subastas = this.subastas.map((item, indice) =>
-      indice === this.subastaSeleccionada ? { fecha: this.nuevaFecha.trim(), valores } : item,
-    );
-    this.mensajeActualizacion = 'La estadística de ganado se actualizó correctamente.';
+  protected sincronizarPrecios(): void {
+    if (this.sincronizando() || !this.autenticacion.esAdministrador()) return;
+    this.sincronizando.set(true);
+    this.mensajeActualizacion.set('Consultando los precios publicados por Subacasanare…');
+    this.api.crear<{ detalle: string }>('sincronizar-precios', {}, 90000)
+      .pipe(finalize(() => this.sincronizando.set(false))).subscribe({
+        next: ({ detalle }) => { this.mensajeActualizacion.set(detalle); this.cargar(); },
+        error: (error) => this.mensajeActualizacion.set(mensajeApi(error, 'No fue posible sincronizar los precios.')),
+      });
   }
 }

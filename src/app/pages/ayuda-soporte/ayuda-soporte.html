@@ -1,82 +1,137 @@
 <div class="support-page">
   <app-site-header />
   <main>
-    <section class="support-hero">
-      <div class="shell">
-        <p>Soporte y mantenimiento · </p>
+    <section class="section-hero section-hero--soporte">
+      <div class="section-hero-inner">
+        <p class="section-hero-kicker">Soporte y mantenimiento</p>
         <h1>Estamos para ayudarte</h1>
-        <span
-          >Encuentra respuestas rápidas o reporta una incidencia para que nuestro equipo pueda
-          acompañarte.</span
-        >
+        <p class="section-hero-description">Encuentra respuestas rápidas o envía una solicitud al equipo de soporte.</p>
       </div>
     </section>
-    <section class="help-area shell">
+    <section class="help-area section-panel" aria-labelledby="preguntas-frecuentes">
       <div class="help-heading">
-        <h2>Preguntas Frecuentes</h2>
-        <label class="search"
-          ><span>⌕</span
-          ><input
-            type="search"
-            placeholder="¿Qué estás buscando?"
-            [value]="busqueda"
-            (input)="buscar($event)"
-        /></label>
+        <div>
+          <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+          <p>Selecciona una pregunta para ver su respuesta.</p>
+        </div>
+        <div class="faq-actions">
+          <label class="search">
+            <app-icono nombre="buscar" />
+            <input
+              type="search"
+              aria-label="Buscar en preguntas frecuentes"
+              placeholder="Buscar una pregunta"
+              [value]="busqueda"
+              (input)="buscar($event)"
+            />
+          </label>
+          @if (autenticacion.esAdministrador()) {
+            <button
+              class="faq-add"
+              type="button"
+              [attr.aria-expanded]="preguntaAbierta"
+              [disabled]="cargandoPreguntas() || publicandoPregunta()"
+              (click)="alternarPregunta()"
+            >{{ preguntaAbierta ? 'Cancelar' : 'Agregar pregunta' }}</button>
+          }
+        </div>
       </div>
-      <div class="faq-grid">
-        @for (pregunta of preguntasFiltradas; track pregunta.titulo) {
-          <button
-            type="button"
-            (click)="seleccionar(pregunta)"
-            [class.active]="preguntaActiva?.titulo === pregunta.titulo"
-          >
-            {{ pregunta.titulo }}
+      @if (preguntaAbierta && autenticacion.esAdministrador()) {
+        <form class="help-form faq-form" (ngSubmit)="publicarPregunta()">
+          <label>
+            Pregunta
+            <input type="text" name="pregunta" [(ngModel)]="nuevaPregunta" required maxlength="255" [disabled]="publicandoPregunta()" />
+          </label>
+          <label>
+            Respuesta
+            <textarea name="respuesta" [(ngModel)]="nuevaRespuesta" required maxlength="10000" [disabled]="publicandoPregunta()"></textarea>
+          </label>
+          @if (errorPublicacion()) {
+            <p class="form-error" role="alert">{{ errorPublicacion() }}</p>
+          }
+          <button class="form-submit" type="submit" [disabled]="cargandoPreguntas() || publicandoPregunta() || !nuevaPregunta.trim() || !nuevaRespuesta.trim()">
+            {{ publicandoPregunta() ? 'Publicando…' : 'Publicar pregunta' }}
           </button>
+        </form>
+      }
+      @if (resultadoPregunta()) {
+        <p class="success" role="status">{{ resultadoPregunta() }}</p>
+      }
+      @if (cargandoPreguntas()) {
+        <p class="faq-status" role="status">Cargando preguntas publicadas…</p>
+      } @else if (errorPreguntas()) {
+        <div class="faq-recovery">
+          <p class="faq-status" role="alert">{{ errorPreguntas() }}</p>
+          <button type="button" [disabled]="publicandoPregunta()" (click)="cargarPreguntas()">Reintentar</button>
+        </div>
+      }
+      <div class="faq-list">
+        @for (pregunta of preguntasFiltradas; track pregunta.id) {
+          <details class="faq-item" name="preguntas-frecuentes">
+            <summary>
+              <span>{{ pregunta.pregunta }}</span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>{{ pregunta.respuesta }}</p>
+            </div>
+          </details>
         } @empty {
-          <p class="empty">No se encontraron preguntas relacionadas.</p>
+          @if (!cargandoPreguntas()) {
+            <p class="faq-status" role="status">No se encontraron preguntas relacionadas.</p>
+          }
         }
       </div>
-      <h3 class="faq-titulo">Soporte</h3>
-      @if (preguntaActiva) {
-        <article class="answer" aria-live="polite">
-          <div>
-            <p>Respuesta</p>
-            <h3>{{ preguntaActiva.titulo }}</h3>
-            <span>{{ preguntaActiva.respuesta }}</span>
-          </div>
-          <button type="button" (click)="preguntaActiva = undefined" aria-label="Cerrar respuesta">
-            ×
-          </button>
-        </article>
-      }
+    </section>
+
+    <section class="support-section section-panel" aria-labelledby="soporte">
+      <h2 id="soporte">Soporte</h2>
       <div class="incident">
         <div>
-          <p>¿No encontraste la respuesta?</p>
-          <h3>Reporta una incidencia técnica</h3>
-          <span>Adjunta el detalle del error para que soporte pueda ayudarte.</span>
+          <h3>Envía una solicitud a soporte</h3>
+          <span>Selecciona el tipo de solicitud y cuéntanos los detalles.</span>
         </div>
-        <button type="button" (click)="reporteAbierto = !reporteAbierto">
-          {{
-            reporteAbierto
-              ? 'Cancelar'
-              : 'Crear
-          reporte'
-          }}
+        <button type="button" [attr.aria-expanded]="reporteAbierto" [disabled]="enviando()" (click)="alternarReporte()">
+          {{ reporteAbierto ? 'Cancelar' : 'Crear reporte' }}
         </button>
       </div>
       @if (reporteAbierto) {
-        <form class="report-form" (submit)="$event.preventDefault(); enviarReporte()">
-          <label
-            >Describe el problema<textarea
-              placeholder="Ej.: No puedo completar la verificación en dos pasos."
-            ></textarea></label
-          ><button type="submit">Enviar reporte</button>
+        <form class="help-form report-form" (ngSubmit)="enviarReporte()">
+          <label>
+            Tipo de solicitud
+            <select name="tipo" [(ngModel)]="tipoReporte" required [disabled]="enviando()">
+              <option value="" disabled>Selecciona una opción</option>
+              @for (tipo of tiposReporte; track tipo.id) {
+                <option [value]="tipo.id">{{ tipo.nombre }}</option>
+              }
+            </select>
+          </label>
+          @if (tipoSeleccionado; as tipo) {
+            <p id="report-guidance" class="report-guidance">{{ tipo.ayuda }}</p>
+          }
+          <label>
+            Describe tu solicitud
+            <textarea
+              [(ngModel)]="descripcion"
+              name="descripcion"
+              required
+              maxlength="10000"
+              [attr.aria-describedby]="tipoSeleccionado ? 'report-guidance' : null"
+              [disabled]="enviando()"
+            ></textarea>
+          </label>
+          <button class="form-submit" type="submit" [disabled]="enviando() || !tipoSeleccionado || !descripcion.trim()">
+            {{ enviando() ? 'Enviando…' : 'Enviar reporte' }}
+          </button>
         </form>
       }
-      @if (reporteEnviado) {
+      @if (numeroReporte() !== null) {
         <p class="success" role="status">
-          Tu reporte fue recibido. El equipo de soporte revisará la información.
+          Tu reporte #{{ numeroReporte() }} fue recibido. El equipo de soporte revisará la información.
         </p>
+      }
+      @if (errorApi()) {
+        <p class="form-error" role="alert">{{ errorApi() }}</p>
       }
     </section>
     <section class="roles shell">

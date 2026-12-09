@@ -18,6 +18,8 @@ import { VideosExplicativosComponent } from './pages/videos-explicativos/videos-
 import { RecuperacionContrasenaComponent } from './pages/recuperacion-contrasena/recuperacion-contrasena';
 import { RestablecerContrasenaComponent } from './pages/restablecer-contrasena/restablecer-contrasena';
 import { accesoGuard, rolGuard } from './guards/acceso.guard';
+import { ReportesDeActividad } from './pages/reportes-de-actividad/reportes-de-actividad';
+import { documentosLegales } from './shared/documentos-legales';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'pagina-de-inicio', pathMatch: 'full' },
@@ -25,6 +27,12 @@ export const routes: Routes = [
   { path: 'pagina-de-inicio', component: PaginaDeInicioComponent, title: 'AgroCampo | Bienvenida' },
   { path: 'inicio', component: HomeComponent, canActivate: [accesoGuard], title: 'AgroCampo | Inicio' },
   { path: 'estadisticas', component: EstadisticasComponent, canActivate: [accesoGuard], title: 'AgroCampo | Estadísticas' },
+  { path: 'reportes', component: ReportesDeActividad, canActivate: [accesoGuard], title: 'AgroCampo | Reportes' },
+  { path: 'reportes-de-actividad', redirectTo: 'reportes', pathMatch: 'full' },
+  { path: 'exportacion-de-datos', redirectTo: 'estadisticas', pathMatch: 'full' },
+  { path: 'panel-de-visualizacion', redirectTo: 'estadisticas', pathMatch: 'full' },
+  { path: 'preguntas-frecuentes', redirectTo: 'ayuda-soporte', pathMatch: 'full' },
+  { path: 'reporte-de-incidencias', redirectTo: 'ayuda-soporte', pathMatch: 'full' },
   { path: 'estadisticas-sector', component: EstadisticasSectorComponent, title: 'AgroCampo | Estadísticas del sector' },
   { path: 'veterinarias/registrar', component: AgregarVeterinariaComponent, canActivate: [rolGuard], data: { roles: ['administrador', 'veterinario'] }, title: 'AgroCampo | Agregar Veterinaria' },
   { path: 'veterinarias/:id', component: VeterinariaDetalleComponent, canActivate: [accesoGuard], title: 'AgroCampo | Veterinaria' },
@@ -33,13 +41,20 @@ export const routes: Routes = [
   { path: 'noticias', component: NoticiasComponent, canActivate: [accesoGuard], title: 'AgroCampo | Noticias' },
   { path: 'noticias/:id', component: NoticiaDetalleComponent, canActivate: [accesoGuard], title: 'AgroCampo | Noticia' },
   { path: 'foro', component: ForoComponent, canActivate: [accesoGuard], title: 'AgroCampo | Foro' },
-  { path: 'videos-explicativos', component: VideosExplicativosComponent, canActivate: [accesoGuard], title: 'AgroCampo | Videos explicativos' },
+  { path: 'videos-explicativos', component: VideosExplicativosComponent, canActivate: [accesoGuard], title: 'AgroCampo | Contenido' },
   { path: 'perfil', component: PerfilComponent, canActivate: [accesoGuard], title: 'AgroCampo | Perfil' },
   { path: 'ayuda-soporte', component: AyudaSoporteComponent, canActivate: [accesoGuard], title: 'AgroCampo | Ayuda y soporte' },
-  { path: 'mas-informacion', component: MasInformacionComponent, canActivate: [accesoGuard], title: 'AgroCampo | Más información' },
+  { path: 'mas-informacion', component: MasInformacionComponent, title: 'AgroCampo | Más información' },
   { path: 'login', component: LoginComponent, title: 'AgroCampo | Iniciar sesión' },
   { path: 'register', component: RegisterComponent, title: 'AgroCampo | Registro' },
+  ...Object.values(documentosLegales).map((documento) => ({
+    path: documento.ruta,
+    title: `AgroCampo | ${documento.titulo}`,
+    data: { documento },
+    loadComponent: () => import('./pages/documento-legal/documento-legal').then((modulo) => modulo.DocumentoLegalComponent),
+  })),
   { path: 'recuperacion-contrasena', component: RecuperacionContrasenaComponent, title: 'AgroCampo | Recuperar contraseña' },
   { path: 'restablecer-contrasena/:token', component: RestablecerContrasenaComponent, title: 'AgroCampo | Restablecer contraseña' },
+  { path: 'restablecer-contrasena', component: RestablecerContrasenaComponent, title: 'AgroCampo | Restablecer contraseña' },
   { path: '**', redirectTo: 'pagina-de-inicio' },
 ];

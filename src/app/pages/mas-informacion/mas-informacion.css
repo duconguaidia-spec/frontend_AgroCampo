@@ -18,6 +18,10 @@
   --blanco: #ffffff;
 }
 
+app-site-footer {
+  --site-footer-background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-profundo) 65%, #0b3155);
+  --site-footer-heading-color: #9af0b5;
+}
 
 * {
   box-sizing: border-box;
@@ -397,6 +401,9 @@ h3 {
 
 
 .circle-icon {
+  --tamano-icono: 34px;
+  --detalle-icono: #bdffd5;
+  color: #062e23;
   display: grid;
 
   width: 72px;
@@ -536,6 +543,11 @@ h3 {
   font-size: .67rem;
 }
 
+.hero-card-bottom app-icono {
+  --tamano-icono: 15px;
+  color: #a3eac1;
+}
+
 
 .mi-about {
   padding:
@@ -657,6 +669,9 @@ h3 {
 
 
 .mini-icon {
+  --tamano-icono: 23px;
+  --detalle-icono: #248441;
+  color: #145d3d;
   display: grid;
 
   width: 45px;
@@ -819,6 +834,9 @@ h3 {
 
 
 .purpose-icon {
+  --tamano-icono: 29px;
+  --detalle-icono: #258a62;
+  color: #16508d;
   display: grid;
 
   width: 58px;
@@ -1078,6 +1096,9 @@ h3 {
 
 
 .modulo-icon {
+  --tamano-icono: 30px;
+  --detalle-icono: #60db9a;
+  color: #c5e2ff;
   display: grid;
 
   width: 58px;
@@ -1225,6 +1246,9 @@ h3 {
 
 
 .final-decoration span {
+  --tamano-icono: 28px;
+  --detalle-icono: #258a62;
+  color: #16508d;
   display: grid;
 
   width: 58px;

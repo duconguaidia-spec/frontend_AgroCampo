@@ -3,6 +3,12 @@
     <div class="footer-brand">
       <a routerLink="/inicio"><img src="assets/images/logo_agrocampo.png"
           alt="Logo AgroCampo" /><span>AgroCampo</span></a>
+      @if (mostrarAcceso()) {
+        <div class="footer-access">
+          <a class="footer-login" routerLink="/login">Iniciar sesión</a>
+          <a routerLink="/register">Regístrate</a>
+        </div>
+      }
     </div>
     <div class="footer-column">
       <h2>Enlaces de ayuda</h2><a routerLink="/mas-informacion">Quiénes somos</a><a routerLink="/ayuda-soporte">Servicio
@@ -16,5 +22,6 @@
         incidencia</a>
     </div>
   </div>
+  <div class="footer-legal"><app-enlaces-legales /></div>
   <p class="copyright">© {{ currentYear }} · Sistema de gestión de información agropecuaria y veterinaria AgroCampo</p>
 </footer>

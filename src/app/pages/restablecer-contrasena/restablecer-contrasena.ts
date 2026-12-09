@@ -1,126 +1,51 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Location } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { RecuperacionContrasenaService } from '../../services/recuperacion-contrasena';
-
-const CODIGO_VALIDO = '123456';
-
-function contrasenasCoincidenValidator(group: AbstractControl): ValidationErrors | null {
-  const pass = group.get('nuevaContrasena')?.value;
-  const confirm = group.get('confirmarContrasena')?.value;
-  return pass === confirm ? null : { contrasenasNoCoinciden: true };
-}
+import { mensajeApi } from '../../services/modulos';
+import { IconoComponent } from '../../shared/icono';
 
 @Component({
   selector: 'app-restablecer-contrasena',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [ReactiveFormsModule, RouterLink, IconoComponent],
   templateUrl: './restablecer-contrasena.html',
-  styleUrl: './restablecer-contrasena.css'
+  styleUrl: './restablecer-contrasena.css',
 })
-export class RestablecerContrasenaComponent implements OnInit {
-  paso: 'password' | 'codigo' = 'password';
-
-  formularioReset: FormGroup;
-  formularioCodigo: FormGroup;
-
-  token: string = '';
-  cargando = false;
-  mensajeExito = '';
-  mensajeError = '';
-  errorCodigo = '';
-
-  constructor(
-    private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
-    private recuperacionService: RecuperacionContrasenaService,
-    private cdr: ChangeDetectorRef
-  ) {
-    this.formularioReset = this.fb.group({
-      nuevaContrasena: ['', [Validators.required, Validators.minLength(6)]],
-      confirmarContrasena: ['', Validators.required]
-    }, { validators: contrasenasCoincidenValidator });
-
-    this.formularioCodigo = this.fb.group({
-      codigo: ['', [Validators.required]]
-    });
-  }
-
-  ngOnInit(): void {
-    this.token = this.route.snapshot.paramMap.get('token') || '';
-
-    if (!this.token) {
-      this.mensajeError = 'Enlace inválido o expirado.';
-    }
-  }
-
-  get nuevaContrasena() {
-    return this.formularioReset.get('nuevaContrasena');
-  }
-
-  get confirmarContrasena() {
-    return this.formularioReset.get('confirmarContrasena');
-  }
-
-  get codigo() {
-    return this.formularioCodigo.get('codigo');
-  }
+export class RestablecerContrasenaComponent {
+  private readonly recuperacion = inject(RecuperacionContrasenaService);
+  private readonly estado = inject(Location).getState() as { correo?: string } | null;
+  readonly token = inject(ActivatedRoute).snapshot.paramMap.get('token') ?? '';
+  readonly formularioReset = inject(FormBuilder).nonNullable.group({
+    correo: [this.estado?.correo ?? '', this.token ? [] : [Validators.required, Validators.email]],
+    codigo: ['', this.token ? [] : [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
+    nuevaContrasena: ['', [Validators.required, Validators.minLength(8)]],
+    confirmarContrasena: ['', Validators.required],
+  });
+  readonly cargando = signal(false);
+  readonly mensajeExito = signal('');
+  readonly mensajeError = signal('');
 
   onSubmitPassword(): void {
-    if (this.formularioReset.invalid) {
-      this.formularioReset.markAllAsTouched();
+    if (this.cargando()) return;
+    const { correo, codigo, nuevaContrasena, confirmarContrasena } = this.formularioReset.getRawValue();
+    this.formularioReset.markAllAsTouched();
+    this.mensajeError.set('');
+    if (nuevaContrasena.length < 8 || nuevaContrasena !== confirmarContrasena) {
+      this.mensajeError.set('Ingresa y confirma la misma contraseña de al menos 8 caracteres.');
       return;
     }
-
-    this.paso = 'codigo';
-    this.cdr.detectChanges();
-  }
-
-  onSubmitCodigo(): void {
-    if (this.formularioCodigo.invalid) {
-      this.formularioCodigo.markAllAsTouched();
-      return;
-    }
-
-    const codigoIngresado = this.formularioCodigo.value.codigo;
-
-    if (codigoIngresado !== CODIGO_VALIDO) {
-      this.errorCodigo = 'Código incorrecto. Intenta nuevamente.';
-      this.cdr.detectChanges();
-      return;
-    }
-
-    this.errorCodigo = '';
-    this.cargando = true;
-    this.mensajeError = '';
-
-    const nuevaContrasena = this.formularioReset.value.nuevaContrasena;
-
-    this.recuperacionService.restablecerContrasena(this.token, nuevaContrasena).subscribe({
-      next: (res) => {
-        this.cargando = false;
-        this.mensajeExito = res.message;
-        this.cdr.detectChanges();
-        setTimeout(() => this.router.navigate(['/login']), 2000);
-      },
-      error: () => {
-        this.cargando = false;
-        this.mensajeError = 'No se pudo actualizar la contraseña.';
-        this.cdr.detectChanges();
-      }
+    if (this.formularioReset.invalid) return;
+    this.cargando.set(true);
+    const solicitud = this.token
+      ? this.recuperacion.restablecerContrasena(this.token, nuevaContrasena)
+      : this.recuperacion.restablecerConCodigo(correo.trim(), codigo, nuevaContrasena);
+    solicitud.pipe(
+      finalize(() => this.cargando.set(false)),
+    ).subscribe({
+      next: (res) => { this.mensajeExito.set(res.message); this.formularioReset.reset(); },
+      error: (error) => this.mensajeError.set(mensajeApi(error, 'No fue posible restablecer la contraseña.')),
     });
-  }
-
-  volverAPassword(): void {
-    this.paso = 'password';
-    this.formularioCodigo.reset();
-    this.errorCodigo = '';
-    this.cdr.detectChanges();
-  }
-
-  volverALogin(): void {
-    this.router.navigate(['/login']);
   }
 }

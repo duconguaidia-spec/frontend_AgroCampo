@@ -1,81 +1,248 @@
 <div class="videos-page">
   <app-site-header />
   <main>
-    <section class="videos-hero">
-      <div class="shell hero-content">
-        <div>
-          <p class="eyebrow">Aprende-comparte-cultiva</p>
-          <h1>Conoce más del campo<br />con expertos en el área</h1>
-          <p class="hero-copy">Cada video está elaborado con información práctica, clara y actualizada, pensada para productores experimentados y para estudiantes y emprendedores del sector agropecuario.</p>
-          @if (autenticacion.puedeGestionarContenido()) {
-          <button class="add-video-button" type="button" (click)="abrirFormulario()">Agregar video</button>
-          }
-        </div>
-        <aside>¿Qué fertilizantes se pueden utilizar en el maíz?</aside>
+    <section class="section-hero section-hero--contenido">
+      <div class="section-hero-inner">
+        <p class="section-hero-kicker">Aprende-comparte-cultiva</p>
+        <h1>Conoce más del campo con expertos en el área</h1>
+        <p class="section-hero-description">
+          Explora videos educativos sobre el sector agropecuario.
+        </p>
       </div>
     </section>
 
-    @if (formularioVisible && autenticacion.puedeGestionarContenido()) {
-    <section class="shell video-form-shell" aria-labelledby="nuevo-video">
-      <div class="form-heading"><div><p class="eyebrow">Contenido educativo</p><h2 id="nuevo-video">Nuevo video</h2></div><button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">×</button></div>
-      <form class="video-form" (ngSubmit)="revisarVideo()">
-        <label>Título<input [(ngModel)]="nuevoVideo.titulo" name="titulo" required /></label>
-        <label>Categoría<select [(ngModel)]="nuevoVideo.categoria" name="categoria"><option value="Cultivos">Cultivos</option><option value="Ganadería">Ganadería</option><option value="Maquinaria">Maquinaria</option><option value="Plagas">Plagas</option></select></label>
-        <label class="form-full">Descripción<textarea [(ngModel)]="nuevoVideo.descripcion" name="descripcion" rows="4" required></textarea></label>
-        <label class="form-full">Enlace del video<input [(ngModel)]="nuevoVideo.enlace" name="enlace" type="url" placeholder="https://www.youtube.com/..." required /></label>
-        @if (mensajeFormulario) { <p class="form-error" role="alert">{{ mensajeFormulario }}</p> }
-        <div class="form-actions"><button type="button" class="secondary-button" (click)="cancelarFormulario()">Cancelar</button><button type="submit" class="submit-video">Siguiente</button></div>
-      </form>
-    </section>
-    }
-
-    <section class="shell content-area">
-      <div class="category-tabs" aria-label="Filtrar videos por categoría">
-        @for (categoria of categorias; track categoria) {
-          <button type="button" [class.active]="categoriaActiva === categoria" (click)="seleccionarCategoria(categoria)">{{ categoria }}</button>
+    <section class="section-panel" aria-label="Contenido agropecuario">
+      <div class="section-panel-toolbar">
+        <label class="section-panel-search">
+          <app-icono nombre="buscar" />
+          <input
+            type="search"
+            placeholder="Buscar videos"
+            aria-label="Buscar videos"
+            [value]="termino"
+            (input)="actualizarBusqueda($event)"
+          />
+        </label>
+        @if (autenticacion.puedeGestionarContenido()) {
+          <button
+            class="section-panel-action"
+            type="button"
+            [attr.aria-expanded]="formularioVisible"
+            (click)="abrirFormulario()"
+          >
+            Agregar video
+          </button>
         }
       </div>
 
-      <div class="video-layout">
-        <section>
-          <label class="video-search">
-            <span class="avatar">AC</span>
-            <input type="search" placeholder="Buscar video" [value]="termino" (input)="actualizarBusqueda($event)" />
-          </label>
-
-          <div class="video-list">
-            @for (video of videosFiltrados; track video.id) {
-              <article class="video-card">
-                <div class="video-copy">
-                  <span class="video-category">{{ video.categoria }}</span>
-                  <h2>{{ video.titulo }}</h2>
-                  <p>{{ video.descripcion }}</p>
-                </div>
-                <a class="video-preview" [class]="'video-preview ' + video.imagen" [href]="video.enlace" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Buscar el video ' + video.titulo + ' en YouTube'">
-                  <span class="play" aria-hidden="true">▶</span>
-                  <span class="watch-label">Ver video</span>
-                </a>
-              </article>
-            } @empty {
-              <div class="empty-state">No encontramos videos con esa búsqueda. Prueba otra palabra o categoría.</div>
-            }
+      @if (formularioVisible && autenticacion.puedeGestionarContenido()) {
+        <section class="video-form-shell" aria-labelledby="nuevo-video">
+          <div class="form-heading">
+            <div>
+              <p class="eyebrow">Contenido educativo</p>
+              <h2 id="nuevo-video">Nuevo video</h2>
+            </div>
+            <button
+              type="button"
+              class="close-form"
+              (click)="cancelarFormulario()"
+              aria-label="Cerrar formulario"
+            >
+              <app-icono nombre="cerrar" />
+            </button>
           </div>
+          <form class="video-form" (ngSubmit)="revisarVideo()">
+            <label>Título<input [(ngModel)]="nuevoVideo.titulo" name="titulo" required /></label>
+            <label
+              >Categoría<select [(ngModel)]="nuevoVideo.categoria" name="categoria" required>
+                @for (categoria of catalogo(); track categoria.id) {
+                  <option [value]="categoria.nombre">{{ categoria.nombre }}</option>
+                }
+              </select></label
+            >
+            <label class="form-full"
+              >Descripción<textarea
+                [(ngModel)]="nuevoVideo.descripcion"
+                name="descripcion"
+                rows="4"
+                required
+              ></textarea>
+            </label>
+            <label class="form-full"
+              >Enlace del video<input
+                [(ngModel)]="nuevoVideo.enlace"
+                name="enlace"
+                type="url"
+                placeholder="https://www.youtube.com/..."
+                required
+            /></label>
+            @if (errorApi()) {
+              <p class="form-error" role="alert">{{ errorApi() }}</p>
+            }
+            <div class="form-actions">
+              <button type="button" class="secondary-button" (click)="cancelarFormulario()">
+                Cancelar</button
+              ><button type="submit" class="submit-video">Siguiente</button>
+            </div>
+          </form>
+        </section>
+      }
+
+      <div class="video-layout">
+        <section aria-labelledby="titulo-videos">
+          <h2 class="content-heading" id="titulo-videos">Videos explicativos</h2>
+          @if (errorCategorias()) { <p role="alert">{{ errorCategorias() }}</p> }
+          @if (categorias.length > 1) {
+            <div class="category-tabs" role="group" aria-label="Filtrar videos por categoría">
+              @for (categoria of categorias; track categoria) {
+                <button
+                  type="button"
+                  [class.active]="categoriaActiva === categoria"
+                  [attr.aria-pressed]="categoriaActiva === categoria"
+                  (click)="seleccionarCategoria(categoria)"
+                >
+                  {{ categoria === 'Todo' ? 'Todas las categorías' : categoria }}
+                </button>
+              }
+            </div>
+          }
+          @if (cargandoVideos()) {
+            <p role="status">Cargando videos…</p>
+          } @else if (errorVideos()) {
+            <p role="alert">{{ errorVideos() }}</p>
+          } @else {
+            <div class="video-list publication-grid">
+              @for (video of videosFiltrados; track video.id) {
+                <article class="video-card publication-card">
+                  <button
+                    class="publication-link"
+                    type="button"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'Ver video: ' + video.titulo"
+                    (click)="abrirVideo(video.titulo, video.enlace, visorContenido)"
+                  >
+                    <app-portada-publicacion
+                      [imagen]="video.imagen"
+                      [alternativa]="video.miniatura"
+                      iconoAccion="reproducir"
+                    />
+                    <span class="publication-title">{{ video.titulo }}</span>
+                    <span class="publication-meta">{{ video.categoria }}</span>
+                    @if (video.descripcion) {
+                      <span class="publication-excerpt">{{ video.descripcion }}</span>
+                    }
+                  </button>
+                </article>
+              } @empty {
+                <p class="empty-state">No encontramos videos con esos filtros.</p>
+              }
+            </div>
+          }
         </section>
 
         <aside class="sidebar">
-          <label class="forum-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Buscar en el foro…" /></label>
-          <section class="weather"><h2>🌤️ Pronóstico agrícola</h2><p>Bogotá, Cundinamarca</p><div><span><b>HOY</b>🌤️<small>18 °C</small></span><span><b>MAR</b>🌧️<small>14 °C</small></span><span><b>MIÉ</b>⛅<small>16 °C</small></span><span><b>JUE</b>🌦️<small>15 °C</small></span><span><b>VIE</b>☀️<small>20 °C</small></span></div></section>
-          <section class="side-card experts"><h2>Expertos del mes</h2><p><b>CR</b><span>Carlos Rodríguez<small>Agronomía · Tolima</small></span></p><p><b>SI</b><span>Sara Ibáñez<small>Veterinaria · Boyacá</small></span></p><p><b>RG</b><span>Ricardo Gómez<small>Fitosanidad · Valle</small></span></p><p><b>PM</b><span>Paola Morales<small>Suelos · Nariño</small></span></p></section>
-          <section class="side-card topics"><h2>Temas populares</h2><span>arroz</span><span class="accent">maíz</span><span>aguacate</span><span>ganado bovino</span><span>café</span><span>fertilizantes</span><span class="accent">plagas</span><span>drones agrícolas</span></section>
+          <section class="weather">
+            <h2><app-icono nombre="sol-nube" /> Pronóstico agrícola</h2>
+            <p>Bogotá, Cundinamarca</p>
+            <div>
+              <span><b>HOY</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>18 °C</small></span>
+              <span><b>MAR</b><app-icono nombre="lluvia" role="img" aria-label="Lluvia" /><small>14 °C</small></span>
+              <span><b>MIÉ</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>16 °C</small></span>
+              <span><b>JUE</b><app-icono nombre="sol-lluvia" role="img" aria-label="Lluvia con sol" /><small>15 °C</small></span>
+              <span><b>VIE</b><app-icono nombre="sol" role="img" aria-label="Soleado" /><small>20 °C</small></span>
+            </div>
+          </section>
+          <section class="side-card experts">
+            <h2>Expertos del mes</h2>
+            <p>
+              <b>CR</b><span>Carlos Rodríguez<small>Agronomía · Tolima</small></span>
+            </p>
+            <p>
+              <b>SI</b><span>Sara Ibáñez<small>Veterinaria · Boyacá</small></span>
+            </p>
+            <p>
+              <b>RG</b><span>Ricardo Gómez<small>Fitosanidad · Valle</small></span>
+            </p>
+            <p>
+              <b>PM</b><span>Paola Morales<small>Suelos · Nariño</small></span>
+            </p>
+          </section>
+          <section class="side-card topics">
+            <h2>Temas populares</h2>
+            <span>arroz</span><span class="accent">maíz</span><span>aguacate</span
+            ><span>ganado bovino</span><span>café</span><span>fertilizantes</span
+            ><span class="accent">plagas</span><span>drones agrícolas</span>
+          </section>
         </aside>
       </div>
     </section>
   </main>
 
+  <dialog #visorContenido class="content-viewer" aria-labelledby="titulo-visor" (close)="cerrarVisor()">
+    <div class="viewer-heading">
+      <h2 id="titulo-visor">{{ vista()?.titulo ?? 'Contenido' }}</h2>
+      <button class="secondary-button" type="button" (click)="visorContenido.close()">Cerrar</button>
+    </div>
+
+    @if (vista(); as actual) {
+      @if (actual.youtube) {
+        <iframe
+          class="viewer-player"
+          [src]="actual.youtube"
+          [title]="actual.titulo"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      } @else if (actual.directo && !errorReproduccion()) {
+        <video
+          class="viewer-player"
+          [src]="actual.enlace"
+          [attr.aria-label]="actual.titulo"
+          controls
+          playsinline
+          preload="metadata"
+          (error)="errorReproduccion.set(true)"
+        ></video>
+      } @else {
+        <p>Este video se puede consultar en el enlace original.</p>
+      }
+      <a class="original-link" [href]="actual.enlace" target="_blank" rel="noopener noreferrer">
+        Abrir video original
+      </a>
+    }
+  </dialog>
+
   @if (confirmacionVisible) {
-  <div class="confirmation-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmar-video">
-    <section class="confirmation-card"><h2 id="confirmar-video">Confirmar publicación</h2><p>¿Deseas publicar el video “{{ nuevoVideo.titulo }}”?</p><div><button type="button" class="secondary-button" (click)="confirmacionVisible = false">Volver</button><button type="button" class="submit-video" (click)="publicarVideo()">Publicar video</button></div></section>
-  </div>
+    <div
+      class="confirmation-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirmar-video"
+    >
+      <section class="confirmation-card">
+        <h2 id="confirmar-video">Confirmar publicación</h2>
+        <app-portada-publicacion [imagen]="portadaVideoNuevo" iconoAccion="reproducir" />
+        <p>¿Deseas publicar el video “{{ nuevoVideo.titulo }}”?</p>
+        <div>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="guardando()"
+            (click)="confirmacionVisible = false"
+          >
+            Volver</button
+          ><button
+            type="button"
+            class="submit-video"
+            [disabled]="guardando()"
+            (click)="publicarVideo()"
+          >
+            Publicar video
+          </button>
+        </div>
+      </section>
+    </div>
   }
   <app-site-footer />
 </div>
