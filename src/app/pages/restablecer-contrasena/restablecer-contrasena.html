@@ -6,13 +6,34 @@
     @if (mensajeExito()) {
       <p class="success-text" role="status">{{ mensajeExito() }}</p>
       <a routerLink="/login">Iniciar sesión</a>
-    } @else if (token) {
+    } @else {
+      @if (!token) {
+        <p class="subtitle">Si el correo está registrado, recibirás un código de seis dígitos válido durante 15 minutos.</p>
+      }
       <form [formGroup]="formularioReset" (ngSubmit)="onSubmitPassword()">
+        @if (!token) {
+          <div class="form-group">
+            <label for="correo-recuperacion">Correo electrónico</label>
+            <input id="correo-recuperacion" type="email" autocomplete="email" formControlName="correo" />
+            @if (formularioReset.controls.correo.touched && formularioReset.controls.correo.invalid) {
+              <small class="error-text">Ingresa un correo válido.</small>
+            }
+          </div>
+          <div class="form-group">
+            <label for="codigo-recuperacion">Código de recuperación</label>
+            <input id="codigo-recuperacion" type="text" inputmode="numeric" autocomplete="one-time-code"
+              maxlength="6" formControlName="codigo" />
+            @if (formularioReset.controls.codigo.touched && formularioReset.controls.codigo.invalid) {
+              <small class="error-text">Ingresa los seis dígitos del código.</small>
+            }
+          </div>
+        }
         <div class="form-group"><label for="nuevaContrasena">Nueva contraseña</label><input id="nuevaContrasena" type="password" autocomplete="new-password" formControlName="nuevaContrasena" /></div>
         <div class="form-group"><label for="confirmarContrasena">Confirmar contraseña</label><input id="confirmarContrasena" type="password" autocomplete="new-password" formControlName="confirmarContrasena" /></div>
         @if (mensajeError()) { <p class="error-text" role="alert">{{ mensajeError() }}</p> }
         <button type="submit" [disabled]="cargando()">{{ cargando() ? 'Guardando…' : 'Guardar contraseña' }}</button>
       </form>
-    } @else { <p role="alert">Enlace inválido.</p> }
+      <p class="subtitle"><a routerLink="/recuperacion-contrasena">Solicitar otro código</a></p>
+    }
   </div>
 </div>

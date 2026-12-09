@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
 import { RestablecerContrasenaComponent } from './restablecer-contrasena';
 
@@ -9,6 +11,7 @@ describe('RestablecerContrasenaComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RestablecerContrasenaComponent],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RestablecerContrasenaComponent);

@@ -1,9 +1,9 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
   ReactiveFormsModule,
   FormBuilder,
+  FormControl,
   FormGroup,
   Validators,
   AbstractControl,
@@ -25,6 +25,9 @@ export class RegisterComponent {
   private readonly cambios = inject(ChangeDetectorRef);
   protected readonly documentos = documentosLegales;
   registerForm: FormGroup;
+  codigo = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[0-9]{6}$/)] });
+  correoVerificacion = '';
+  mensajeCodigo = '';
   cargando = false;
   errorServidor: string | null = null;
   mostrarPassword = false;
@@ -102,6 +105,15 @@ export class RegisterComponent {
       return;
     }
 
+    if (!this.correoVerificacion) {
+      this.solicitarCodigo();
+      return;
+    }
+    if (this.codigo.invalid) {
+      this.codigo.markAsTouched();
+      return;
+    }
+
     const datos = this.registerForm.getRawValue();
     const rol: RolUsuario = datos.tipoUsuario === 'Veterinario Registrado' ? 'veterinario' : 'usuario';
     this.cargando = true;
@@ -110,8 +122,9 @@ export class RegisterComponent {
       nombre: datos.nombre?.trim() ?? '',
       apellido: datos.apellido?.trim() ?? '',
       telefono: datos.telefono ?? '',
-      correo: datos.correo?.trim() ?? '',
+      correo: this.correoVerificacion,
       contrasena: datos.password ?? '',
+      codigo: this.codigo.value,
       rol,
       aceptaciones: {
         terminos: datos.aceptaTerminos,
@@ -120,13 +133,45 @@ export class RegisterComponent {
         version_privacidad: this.documentos.privacidad.version,
       },
     }).subscribe({
-      next: () => { this.cargando = false; void this.router.navigate(['/login']); },
+      next: () => {
+        this.registerForm.reset();
+        this.codigo.reset();
+        void this.router.navigate(['/login']);
+      },
       error: (error) => {
         this.cargando = false;
         this.errorServidor = error.error?.message || 'No se pudo registrar la cuenta.';
         this.cambios.markForCheck();
       },
     });
+  }
+
+  solicitarCodigo(): void {
+    if (this.cargando || this.correo?.invalid) return;
+    const correo = this.correoVerificacion || this.correo?.value.trim();
+    this.cargando = true;
+    this.errorServidor = null;
+    this.mensajeCodigo = '';
+    this.autenticacion.solicitarCodigoRegistro(correo).subscribe({
+      next: ({ message }) => {
+        this.correoVerificacion = correo;
+        this.mensajeCodigo = message;
+        this.cargando = false;
+        this.cambios.markForCheck();
+      },
+      error: (error) => {
+        this.cargando = false;
+        this.errorServidor = error.error?.message || 'No se pudo enviar el código.';
+        this.cambios.markForCheck();
+      },
+    });
+  }
+
+  editarCorreo(): void {
+    this.correoVerificacion = '';
+    this.mensajeCodigo = '';
+    this.errorServidor = null;
+    this.codigo.reset();
   }
   inicioSesion(): void{
     this.router.navigate(['/login']);

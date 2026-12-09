@@ -139,6 +139,26 @@
   cursor: default;
 }
 
+.secondary-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--acceso-borde);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--acceso-texto);
+  cursor: pointer;
+  font: inherit;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #244f30;
+}
+
+.secondary-button:disabled {
+  color: var(--acceso-texto-suave);
+  cursor: default;
+}
+
 .access-switch {
   margin: 12px 0 0;
   color: var(--acceso-texto-suave);
