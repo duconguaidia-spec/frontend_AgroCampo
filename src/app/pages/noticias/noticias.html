@@ -11,81 +11,66 @@
         <p class="section-hero-description">
           Mantente informado con las últimas noticias y novedades del sector agropecuario.
         </p>
-
-        @if (autenticacion.esAdministrador()) {
-        <button class="add-news-button" type="button" [disabled]="ocupado()" (click)="abrirFormulario()">Agregar noticia</button>
-        }
-
       </div>
     </section>
 
-    @if (formularioVisible && autenticacion.esAdministrador()) {
-    <section class="news-form-shell shell" aria-labelledby="titulo-formulario-noticia">
-      <div class="form-heading">
-        <div><p class="section-eyebrow">Administración</p><h2 id="titulo-formulario-noticia">{{ editando ? 'Editar noticia' : 'Agregar noticia' }}</h2></div>
-        <button type="button" class="close-form" [disabled]="ocupado()" (click)="cancelarFormulario()" aria-label="Cerrar formulario">×</button>
-      </div>
-      <form class="news-form" (ngSubmit)="guardarNoticia()">
-        <label>Título<input #tituloNoticia [(ngModel)]="formulario.titulo" name="titulo" maxlength="240" required [disabled]="guardando()" /></label>
-        <label>Categoría
-          <select [(ngModel)]="formulario.categoriaId" name="categoria" [disabled]="guardando()">
-            <option [ngValue]="null" [disabled]="!editando">{{ editando ? 'Conservar categoría actual' : 'Selecciona una categoría' }}</option>
-            @for (categoria of catalogo; track categoria.id) { <option [ngValue]="categoria.id">{{ categoria.nombre }}</option> }
-          </select>
+    <section class="section-panel" aria-label="Buscar y consultar noticias">
+      <div class="section-panel-toolbar">
+        <label class="section-panel-search">
+          <app-icono nombre="buscar" />
+          <input
+            type="search"
+            placeholder="Buscar noticias…"
+            aria-label="Buscar noticias"
+            [value]="termino"
+            (input)="actualizarBusqueda($event)"
+          />
         </label>
-        <label>Fecha<input [(ngModel)]="formulario.fecha" name="fecha" type="date" [required]="!editando || !!editando.publicada_en" [disabled]="guardando()" /></label>
-        <label>Fuente<input [(ngModel)]="formulario.fuente" name="fuente" maxlength="240" [required]="!editando" [disabled]="guardando()" /></label>
-        <label class="form-full">{{ editando ? 'Resumen' : 'Descripción' }}<textarea [(ngModel)]="formulario.resumen" name="resumen" rows="4" required [disabled]="guardando()"></textarea></label>
-        @if (editando) {
-          <label class="form-full">Contenido de la noticia
-            <textarea [(ngModel)]="formulario.cuerpo" name="cuerpo" rows="6" [disabled]="guardando()"></textarea>
-          </label>
+        @if (autenticacion.esAdministrador()) {
+          <button
+            class="section-panel-action"
+            type="button"
+            [disabled]="ocupado()"
+            [attr.aria-expanded]="formularioVisible"
+            (click)="abrirFormulario()"
+          >
+            Agregar noticia
+          </button>
         }
-        <label class="form-full">Imagen<input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="ocupado()" (change)="cargarImagen($event)" /></label>
-        @if (subiendo()) { <p role="status">Subiendo imagen…</p> }
-        @if (formulario.imagen) { <img class="form-preview" [src]="formulario.imagen" alt="Vista previa de la noticia" /> }
-        @if (mensajeFormulario) { <p class="form-error" role="alert">{{ mensajeFormulario }}</p> }
-        <div class="form-actions">
-          <button type="button" class="secondary-button" [disabled]="ocupado()" (click)="cancelarFormulario()">Cancelar</button>
-          <button type="submit" class="submit-news" [disabled]="ocupado()">{{ guardando() ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Publicar noticia') }}</button>
-        </div>
-      </form>
-    </section>
-    }
-
-
-    <!-- =====================================================
-         CONTENIDO PRINCIPAL
-    ====================================================== -->
-
-    <section class="news-layout shell">
-
-
-      <!-- =================================================
-           FILTROS
-      ================================================== -->
-
-      <aside class="filter-panel">
+      </div>
 
       @if (formularioVisible && autenticacion.esAdministrador()) {
-        <section class="news-form-shell" aria-labelledby="agregar-noticia">
+        <section class="news-form-shell" aria-labelledby="titulo-formulario-noticia">
           <div class="form-heading">
-            <div><p class="section-eyebrow">Administración</p><h2 id="agregar-noticia">Agregar noticia</h2></div>
-            <button type="button" class="close-form" (click)="cancelarFormulario()" aria-label="Cerrar formulario">
+            <div><p class="section-eyebrow">Administración</p><h2 id="titulo-formulario-noticia">{{ editando ? 'Editar noticia' : 'Agregar noticia' }}</h2></div>
+            <button type="button" class="close-form" [disabled]="ocupado()" (click)="cancelarFormulario()" aria-label="Cerrar formulario">
               <app-icono nombre="cerrar" />
             </button>
           </div>
-          <form class="news-form" (ngSubmit)="agregarNoticia()">
-            <label>Título<input [(ngModel)]="nuevaNoticia.titulo" name="titulo" required /></label>
-            <label>Categoría<select [(ngModel)]="nuevaNoticia.categoria" name="categoria">@for (categoria of categorias; track categoria) { <option [value]="categoria">{{ categoria }}</option> }</select></label>
-            <label>Fecha<input [(ngModel)]="nuevaNoticia.fecha" name="fecha" type="date" required /></label>
-            <label>Fuente<input [(ngModel)]="nuevaNoticia.fuente" name="fuente" required /></label>
-            <label class="form-full">Descripción<textarea [(ngModel)]="nuevaNoticia.resumen" name="resumen" rows="4" required></textarea></label>
-            <label class="form-full">Imagen<input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="subiendo() || publicando()" (change)="cargarImagen($event)" /></label>
+          <form class="news-form" (ngSubmit)="guardarNoticia()">
+            <label>Título<input #tituloNoticia [(ngModel)]="formulario.titulo" name="titulo" maxlength="240" required [disabled]="guardando()" /></label>
+            <label>Categoría
+              <select [(ngModel)]="formulario.categoriaId" name="categoria" [disabled]="guardando()">
+                <option [ngValue]="null" [disabled]="!editando">{{ editando ? 'Conservar categoría actual' : 'Selecciona una categoría' }}</option>
+                @for (categoria of catalogo; track categoria.id) { <option [ngValue]="categoria.id">{{ categoria.nombre }}</option> }
+              </select>
+            </label>
+            <label>Fecha<input [(ngModel)]="formulario.fecha" name="fecha" type="date" [required]="!editando || !!editando.publicada_en" [disabled]="guardando()" /></label>
+            <label>Fuente<input [(ngModel)]="formulario.fuente" name="fuente" maxlength="240" [required]="!editando" [disabled]="guardando()" /></label>
+            <label class="form-full">{{ editando ? 'Resumen' : 'Descripción' }}<textarea [(ngModel)]="formulario.resumen" name="resumen" rows="4" required [disabled]="guardando()"></textarea></label>
+            @if (editando) {
+              <label class="form-full">Contenido de la noticia
+                <textarea [(ngModel)]="formulario.cuerpo" name="cuerpo" rows="6" [disabled]="guardando()"></textarea>
+              </label>
+            }
+            <label class="form-full">Imagen<input type="file" accept="image/png,image/jpeg,image/gif" [disabled]="ocupado()" (change)="cargarImagen($event)" /></label>
             @if (subiendo()) { <p role="status">Subiendo imagen…</p> }
-            @if (nuevaNoticia.imagen) { <img class="form-preview" [src]="nuevaNoticia.imagen" alt="Vista previa de la noticia" /> }
+            @if (formulario.imagen) { <img class="form-preview" [src]="formulario.imagen" alt="Vista previa de la noticia" /> }
             @if (mensajeFormulario) { <p class="form-error" role="alert">{{ mensajeFormulario }}</p> }
-            <div class="form-actions"><button type="button" class="secondary-button" (click)="cancelarFormulario()">Cancelar</button><button type="submit" class="submit-news">Publicar noticia</button></div>
+            <div class="form-actions">
+              <button type="button" class="secondary-button" [disabled]="ocupado()" (click)="cancelarFormulario()">Cancelar</button>
+              <button type="submit" class="submit-news" [disabled]="ocupado()">{{ guardando() ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Publicar noticia') }}</button>
+            </div>
           </form>
         </section>
       }
@@ -144,41 +129,89 @@
              NOTICIAS
         ================================================== -->
 
-        @if (mensajeGestion()) { <p class="news-status" role="status">{{ mensajeGestion() }}</p> }
-
-        @if (noticiasFiltradas.length) {
-
-          <div class="news-grid">
+        <section class="news-content">
 
 
-              <article class="news-card">
-                <a class="news-card-link" [routerLink]="['/noticias', noticia.id]">
-                  <div class="news-image">
-                    <img [src]="noticia.imagen_url || 'assets/images/campo_verde.jpg'" [alt]="'Imagen de ' + noticia.titulo" />
-                    <span class="category-badge">{{ noticia.categoria }}</span>
-                  </div>
-                  <div class="news-copy">
-                    <time>{{ noticia.fecha }}</time>
-                    <small class="news-source">Fuente: {{ noticia.fuente }}</small>
-                    <h3>{{ noticia.titulo }}</h3>
-                    <p>{{ noticia.resumen }}</p>
-                    <span class="read-more">Leer noticia <strong>→</strong></span>
-                  </div>
-                </a>
-                @if (autenticacion.esAdministrador()) {
-                  <div class="news-card-actions">
-                    <button type="button" class="secondary-button" [attr.aria-label]="'Editar ' + noticia.titulo"
-                      [disabled]="ocupado()" (click)="abrirFormulario(noticia)">Editar</button>
-                    <button type="button" class="secondary-button delete-news" [attr.aria-label]="'Eliminar ' + noticia.titulo"
-                      [disabled]="ocupado()" (click)="eliminarNoticia(noticia)">
-                      {{ eliminando() === noticia.id ? 'Eliminando…' : 'Eliminar' }}
-                    </button>
-                    @if (errorEliminacion(); as error) {
-                      @if (error.id === noticia.id) { <p class="form-error" role="alert">{{ error.mensaje }}</p> }
-                    }
-                  </div>
-                }
-              </article>
+          <!-- ENCABEZADO -->
+
+          <div class="content-heading">
+
+            <div>
+
+              <p class="section-eyebrow">
+                ACTUALIDAD AGROPECUARIA
+              </p>
+
+              <h2>
+                Últimas noticias
+              </h2>
+
+            </div>
+
+            <span class="results">
+              {{ noticiasFiltradas.length }}
+              {{ noticiasFiltradas.length === 1 ? 'resultado' : 'resultados' }}
+            </span>
+
+          </div>
+
+
+          <!-- =================================================
+               TARJETAS
+          ================================================== -->
+
+          @if (mensajeGestion()) { <p class="news-status" role="status">{{ mensajeGestion() }}</p> }
+
+          @if (noticiasFiltradas.length) {
+
+            <div class="news-grid publication-grid">
+              @for (noticia of noticiasFiltradas; track noticia.id) {
+                <article class="news-card publication-card">
+                  <a class="publication-link" [routerLink]="['/noticias', noticia.id]">
+                    <app-portada-publicacion [imagen]="noticia.imagen_url ?? ''" accion="Leer noticia" iconoAccion="avanzar" />
+                    <h3 class="publication-title">{{ noticia.titulo }}</h3>
+                    <div class="publication-meta">
+                      <span>{{ noticia.categoria }}</span>
+                      @if (noticia.fecha) { <time>{{ noticia.fecha }}</time> }
+                      @if (noticia.fuente) { <span>Fuente: {{ noticia.fuente }}</span> }
+                    </div>
+                    <p class="publication-excerpt">{{ noticia.resumen }}</p>
+                  </a>
+                  @if (autenticacion.esAdministrador()) {
+                    <div class="news-card-actions">
+                      <button type="button" class="secondary-button" [attr.aria-label]="'Editar ' + noticia.titulo"
+                        [disabled]="ocupado()" (click)="abrirFormulario(noticia)">Editar</button>
+                      <button type="button" class="secondary-button delete-news" [attr.aria-label]="'Eliminar ' + noticia.titulo"
+                        [disabled]="ocupado()" (click)="eliminarNoticia(noticia)">
+                        {{ eliminando() === noticia.id ? 'Eliminando…' : 'Eliminar' }}
+                      </button>
+                      @if (errorEliminacion(); as error) {
+                        @if (error.id === noticia.id) { <p class="form-error" role="alert">{{ error.mensaje }}</p> }
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+
+          }
+
+          @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <app-icono nombre="buscar" />
+              </div>
+
+              <strong>
+                No encontramos noticias
+              </strong>
+
+              <span>
+                Prueba con otra palabra o selecciona
+                una categoría diferente.
+              </span>
 
             </div>
 
@@ -208,10 +241,10 @@
 
           <ol>
 
-          @for (
-            noticia of noticias().slice(0, 5);
-            track noticia.id
-          ) {
+            @for (
+              noticia of noticias().slice(0, 5);
+              track noticia.id
+            ) {
 
               <li>
 
