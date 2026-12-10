@@ -2,59 +2,78 @@
   display: block;
 }
 .profile-page {
+  display: flex;
   min-height: 100dvh;
+  flex-direction: column;
   color: #16233c;
-  background:
-    linear-gradient(rgb(13 28 51 / 28%), rgb(13 28 51 / 28%)),
-    url('../../../assets/images/fondo_login.png') center / cover fixed;
+  background: #102825;
 }
 .profile-main {
-  padding: 54px 22px 65px;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: clamp(40px, 6vw, 84px) 22px;
+  background:
+    linear-gradient(0deg, rgb(10 27 48 / 48%), transparent 64%),
+    linear-gradient(90deg, rgb(16 34 59 / 86%), rgb(16 34 59 / 46%) 60%, rgb(16 34 59 / 25%)),
+    url('../../../assets/images/campo_atardecer.jpg') right 48% / cover no-repeat #10223b;
 }
 .profile-shell {
-  width: min(520px, 100%);
+  width: min(410px, 100%);
   overflow: hidden;
-  margin: auto;
-  border: 1px solid rgb(84 143 62 / 72%);
+  border: 1px solid rgb(224 245 223 / 52%);
   border-radius: 30px;
-  background: rgb(255 255 255 / 92%);
-  box-shadow: 0 20px 46px rgb(0 0 0 / 24%);
+  background: rgb(241 242 237 / 66%);
+  box-shadow: 0 28px 68px rgb(5 21 19 / 46%);
 }
 .profile-shell.is-editing {
   width: min(760px, 100%);
+  background: #f7faf4;
 }
 .profile-summary {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 58px 38px;
   text-align: center;
 }
+.profile-identity {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 22px 22px;
+  border-bottom: 1px solid #e2eae2;
+  color: #172c24;
+}
 .portrait {
+  --portrait-size: clamp(86px, 22vw, 106px);
+
   display: grid;
-  width: 150px;
-  height: 150px;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  overflow: hidden;
   place-items: center;
   padding: 0;
-  border: 6px solid #fff;
+  border: 4px solid #f8f9f5;
   border-radius: 50%;
   color: #fff;
   background:
-    linear-gradient(135deg, rgb(18 70 89 / 30%), rgb(54 120 43 / 65%)),
+    linear-gradient(135deg, rgb(20 47 46 / 58%), rgb(29 98 53 / 75%)),
     url('../../../assets/images/campo_atardecer.jpg') center / cover;
-  box-shadow: 0 7px 18px rgb(10 41 24 / 18%);
+  box-shadow: 0 0 0 5px #e1eee2, 0 10px 22px rgb(24 54 39 / 15%);
   font-family: Georgia, serif;
   font-size: 2.2rem;
   font-weight: 700;
 }
 .role-pill {
-  margin: 23px 0 7px;
-  padding: 5px 12px;
+  margin: 16px 0 8px;
+  padding: 5px 11px;
   border-radius: 999px;
-  color: #286537;
-  background: #e4f1df;
-  font-size: 0.75rem;
+  color: #2b5d3e;
+  background: #e8f3e8;
+  font-size: 0.7rem;
   font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
 }
 .profile-summary h1,
 .profile-form h2,
@@ -62,34 +81,59 @@
   font-family: Georgia, 'Times New Roman', serif;
 }
 .profile-summary h1 {
+  max-width: 100%;
   margin: 0;
-  font-size: clamp(1.8rem, 3vw, 2.45rem);
-  line-height: 1.08;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.8rem, 4.5vw, 2.3rem);
+  line-height: 1.04;
 }
 .location {
-  margin: 22px 0;
-  color: #354f42;
-  font-family: Georgia, serif;
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  color: #223629;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.profile-details {
+  display: grid;
+  gap: 12px;
+  padding: 18px 22px 20px;
+  background: #f7faf4;
 }
 .summary-note {
   display: grid;
-  gap: 5px;
-  max-width: 260px;
-  margin-top: 32px;
-  padding: 16px;
-  border-radius: 11px;
-  color: #527060;
-  background: #eff5ed;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #dce8d8;
+  border-radius: 15px;
+  color: #425c50;
+  background: #eef5eb;
   text-align: left;
 }
+.summary-note > app-icono {
+  --tamano-icono: 38px;
+
+  box-sizing: border-box;
+  padding: 9px;
+  border-radius: 11px;
+  color: #286348;
+  background: #deecdc;
+}
 .summary-note strong {
-  color: #244e31;
-  font-size: 0.86rem;
+  display: block;
+  color: #204331;
+  font-size: 0.9rem;
 }
 .summary-note span {
-  font-size: 0.78rem;
-  line-height: 1.4;
+  display: block;
+  margin-top: 3px;
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
 .profile-form {
   padding: clamp(28px, 5vw, 65px);
@@ -195,8 +239,13 @@
 .save-row .profile-status {
   margin-right: auto;
 }
-.profile-summary .profile-status {
-  margin-top: 16px;
+.profile-summary .profile-status:not(:empty),
+.profile-summary .profile-error {
+  padding: 0 24px 20px;
+  background: #f7faf4;
+}
+.profile-summary > :first-child:not(.profile-identity) {
+  padding-top: 20px;
 }
 .profile-error {
   margin: 16px 0 0;
@@ -221,7 +270,22 @@
   box-shadow: none;
 }
 .profile-summary .profile-action {
-  margin-top: 18px;
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #136245, #277439);
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+.profile-summary .profile-action:hover:not(:disabled) {
+  background: linear-gradient(110deg, #104d39, #1d602e);
+}
+.profile-summary button:focus-visible {
+  outline: 2px solid #4c835c;
+  outline-offset: 4px;
 }
 .profile-action:disabled,
 .foto-upload:disabled,
@@ -230,31 +294,28 @@
   cursor: default;
 }
 .portrait-img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: inherit;
 }
 .foto-upload {
   display: inline-flex;
+  min-height: 42px;
   align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 6px 14px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #2f7d4f;
-  background: transparent;
-  border: 1px solid #2f7d4f;
-  border-radius: 20px;
+  margin-top: 13px;
+  padding: 6px 15px;
+  border: 1px solid #b5c9b9;
+  border-radius: 999px;
+  color: #244f37;
+  background: #f5f9f5;
   cursor: pointer;
-  text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease;
+  font-size: 0.84rem;
+  font-weight: 650;
 }
 
 .foto-upload:hover:not(:disabled) {
-  background: #2f7d4f;
-  color: white;
+  background: #e8f3e8;
 }
 
 .portrait:not(:disabled) {
@@ -290,24 +351,65 @@
 }
 
 
-@media (max-width: 800px) {
-  .profile-summary {
-    padding: 40px 28px;
+@media (prefers-reduced-motion: no-preference) {
+  .profile-shell {
+    animation: profile-enter 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  .profile-summary button {
+    transition: transform 180ms ease, background-color 180ms ease;
+  }
+  .profile-summary button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .profile-identity::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 22%, rgb(228 238 227 / 45%) 50%, transparent 78%);
+    content: '';
+    pointer-events: none;
+    transform: translateX(-100%);
+  }
+  .profile-identity:hover::before {
+    animation: profile-shine 850ms ease-in-out;
+  }
+  .portrait-img {
+    transition: transform 300ms ease;
+  }
+  .profile-identity:hover .portrait-img {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes profile-shine {
+  to { transform: translateX(100%); }
+}
+
+@keyframes profile-enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 800px) {
   .profile-form {
     padding: 35px 28px;
   }
 }
 @media (max-width: 520px) {
   .profile-main {
-    padding: 25px 14px 38px;
+    padding: 30px 14px 38px;
   }
   .profile-shell {
-    border-radius: 20px;
+    border-radius: 23px;
   }
-  .portrait {
-    width: 120px;
-    height: 120px;
+  .profile-identity {
+    padding-inline: 18px;
+  }
+  .profile-details {
+    padding: 17px;
   }
   .fields {
     grid-template-columns: 1fr;

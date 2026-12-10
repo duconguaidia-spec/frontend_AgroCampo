@@ -186,14 +186,14 @@
         </section>
         <aside class="sidebar">
           <section class="weather">
-            <h2>⛅ Pronóstico agrícola</h2>
+            <h2><app-icono nombre="sol-nube" /> Pronóstico agrícola</h2>
             <p>Bogotá, Cundinamarca</p>
             <div>
-              <span><b>HOY</b>⛅<small>20 °C</small></span>
-              <span><b>MAR</b>🌧️<small>14 °C</small></span>
-              <span><b>MIÉ</b>⛅<small>16 °C</small></span>
-              <span><b>JUE</b>⛅<small>15 °C</small></span>
-              <span><b>VIE</b>☀️<small>20 °C</small></span>
+              <span><b>HOY</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>20 °C</small></span>
+              <span><b>MAR</b><app-icono nombre="lluvia" role="img" aria-label="Lluvia" /><small>14 °C</small></span>
+              <span><b>MIÉ</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>16 °C</small></span>
+              <span><b>JUE</b><app-icono nombre="sol-nube" role="img" aria-label="Parcialmente nublado" /><small>15 °C</small></span>
+              <span><b>VIE</b><app-icono nombre="sol" role="img" aria-label="Soleado" /><small>20 °C</small></span>
             </div>
           </section>
           <section class="side-card">
@@ -210,7 +210,9 @@
           <nav class="side-card forum-safety" aria-labelledby="forum-safety-title">
             <h2 id="forum-safety-title">Reglamento del foro</h2>
             <a class="rules-link" [routerLink]="rutaTerminos">Reglas de publicación</a>
-            <a class="report-link" routerLink="/ayuda-soporte">Reportar contenido</a>
+            @if (!auth.esAdministrador()) {
+              <a class="report-link" routerLink="/ayuda-soporte">Reportar contenido</a>
+            }
           </nav>
         </aside>
       </div>

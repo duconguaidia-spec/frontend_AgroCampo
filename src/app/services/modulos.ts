@@ -9,6 +9,21 @@ export interface NoticiaApi {
   fuente?: string; imagen_url?: string; publicada_en?: string; fecha_creacion?: string;
 }
 export interface ReporteApi { id: number; formato: string; estado: string; fecha_creacion: string; archivo_url?: string; }
+export interface TicketSoporte {
+  id: number;
+  usuario_id: number;
+  nombre: string;
+  rol: string;
+  asunto: string;
+  descripcion: string;
+  fecha_creacion?: string;
+}
+
+export interface PaginaTicketsSoporte {
+  tickets: TicketSoporte[];
+  siguiente_antes_de: number | null;
+}
+
 export interface VideoApi {
   id: number;
   categoria_id?: number;
@@ -32,6 +47,12 @@ export class ModulosService {
 
   listarVideosActivos(): Observable<VideoApi[]> {
     return this.listar<VideoApi>('videos').pipe(map((videos) => videos.filter((video) => video.activo)));
+  }
+
+  listarTicketsSoporte(antesDe: number | null): Observable<PaginaTicketsSoporte> {
+    const params = antesDe === null ? undefined : { antes_de: antesDe };
+    return this.http.get<{ data: PaginaTicketsSoporte }>(`${this.base}/tickets`, { params })
+      .pipe(timeout(12000), map(({ data }) => data));
   }
 
   obtener<T>(recurso: string, id?: string): Observable<T> {

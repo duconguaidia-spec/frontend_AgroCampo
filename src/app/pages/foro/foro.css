@@ -42,6 +42,9 @@
   border: 1px solid #dfe8e3;
   border-radius: 18px;
   background: #fff;
+}
+.composer,
+.side-card {
   box-shadow: 0 8px 24px rgba(3, 21, 46, 0.05);
 }
 .composer {
@@ -184,12 +187,20 @@
 .side-card {
   padding: 18px;
 }
-.weather h2,
-.side-card h2 {
+.side-card h2,
+.weather h2 {
   margin: 0 0 6px;
   color: #06244a;
   font-family: Georgia, serif;
   font-size: 1.05rem;
+}
+.weather h2 {
+  margin-bottom: 8px;
+}
+.weather app-icono {
+  --tamano-icono: 18px;
+  --detalle-icono: #218557;
+  color: #16508d;
 }
 .weather > p {
   margin: 0;
@@ -205,8 +216,8 @@
 .weather span {
   display: grid;
   justify-items: center;
-  gap: 5px;
-  color: #66758a;
+  gap: 4px;
+  color: #263827;
   font-size: 0.7rem;
 }
 .weather small {

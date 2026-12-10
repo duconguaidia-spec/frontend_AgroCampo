@@ -1,0 +1,72 @@
+<app-site-header />
+
+<main>
+  <section class="section-hero section-hero--soporte">
+    <div class="section-hero-inner">
+      <h1>Notificaciones de soporte</h1>
+      <p class="section-hero-description">Consulta las solicitudes que envían los usuarios y veterinarios.</p>
+    </div>
+  </section>
+
+  <section class="section-panel inbox" aria-labelledby="reportes-recibidos" [attr.aria-busy]="cargando()">
+    <div class="inbox-toolbar">
+      <h2 id="reportes-recibidos">Reportes recibidos</h2>
+      <button class="section-panel-action" type="button" (click)="cargar(cursor())" [disabled]="cargando()">
+        Actualizar
+      </button>
+    </div>
+
+    @if (error()) {
+      <p class="inbox-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (pagina(); as resultado) {
+      @if (resultado.tickets.length) {
+        <ol class="inbox-list">
+          @for (ticket of resultado.tickets; track ticket.id) {
+            <li>
+              <details class="report">
+                <summary>
+                  <span class="report-subject">{{ ticket.asunto || 'Reporte de soporte' }}</span>
+                  <span class="report-meta">
+                    <span>Reporte #{{ ticket.id }}</span>
+                    @if (ticket.nombre) {
+                      <span>{{ ticket.nombre }}{{ ticket.rol ? ' · ' + ticket.rol : '' }}</span>
+                    } @else if (ticket.usuario_id) {
+                      <span>Cuenta #{{ ticket.usuario_id }}</span>
+                    }
+                    @if (ticket.fecha_creacion; as fecha) {
+                      <time [attr.datetime]="fecha">{{ fecha | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time>
+                    }
+                  </span>
+                </summary>
+                <p class="report-description">{{ ticket.descripcion }}</p>
+              </details>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="inbox-message">{{ cursor() === null ? 'Todavía no hay reportes de soporte.' : 'No hay más reportes en esta página.' }}</p>
+      }
+
+      @if (cursor() !== null || resultado.siguiente_antes_de !== null) {
+        <div class="inbox-navigation">
+          @if (cursor() !== null) {
+            <button class="section-panel-action" type="button" (click)="cargar(null)" [disabled]="cargando()">
+              Volver a los recientes
+            </button>
+          }
+          @if (resultado.siguiente_antes_de !== null) {
+            <button class="section-panel-action" type="button" (click)="cargar(resultado.siguiente_antes_de)" [disabled]="cargando()">
+              Ver reportes anteriores
+            </button>
+          }
+        </div>
+      }
+    } @else if (cargando()) {
+      <p class="inbox-message" role="status">Cargando reportes…</p>
+    }
+  </section>
+</main>
+
+<app-site-footer />

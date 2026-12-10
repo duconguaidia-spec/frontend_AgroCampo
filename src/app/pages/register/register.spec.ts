@@ -17,8 +17,16 @@ describe('Documentos y aceptaciones del registro', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  it('permite consultar las tres páginas desde el pie de la portada sin una sesión', async () => {
+  it('deja la portada sin enlaces legales y conserva los tres documentos en Más información', async () => {
     const harness = await RouterTestingHarness.create('/pagina-de-inicio');
+    expect(harness.routeNativeElement!.querySelector('footer a')).toBeNull();
+
+    await harness.navigateByUrl('/mas-informacion');
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/cuenta/sesion').flush(null, {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
+    harness.detectChanges();
     const enlaces = [...harness.routeNativeElement!.querySelectorAll('footer app-enlaces-legales a')];
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual(
       Object.values(documentosLegales).map((documento) => '/' + documento.ruta),

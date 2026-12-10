@@ -88,6 +88,36 @@ describe('Navegación desde Más información', () => {
     expect(pagina.querySelector('footer .footer-access')).toBeNull();
   });
 
+  it.each(['administrador', 'usuario', 'veterinario'] as const)(
+    'muestra Ayuda y soporte según el rol %s', async (rol) => {
+      const autenticacion = TestBed.inject(AutenticacionService);
+      autenticacion.iniciarSesion(usuario.correo, 'prueba').subscribe();
+      http.expectOne({ method: 'POST', url: '/api/v1/cuenta/login' }).flush({ data: { ...usuario, rol } });
+
+      const harness = await RouterTestingHarness.create('/mas-informacion');
+      const pagina = harness.routeNativeElement!;
+      pagina.querySelector<HTMLButtonElement>('.account-trigger')!.click();
+      harness.detectChanges();
+
+      const esAdministrador = rol === 'administrador';
+      for (const selector of ['.account-panel', '.mi-modulos-grid', 'footer']) {
+        expect(pagina.querySelector(`${selector} a[href="/ayuda-soporte"]`) === null).toBe(esAdministrador);
+      }
+      expect(pagina.querySelector('.account-panel a[href="/notificaciones-soporte"]') !== null).toBe(esAdministrador);
+
+      await harness.navigateByUrl('/ayuda-soporte');
+      if (esAdministrador) {
+        expect(router.url).toBe('/notificaciones-soporte');
+        http.expectOne('/api/v1/modulos/tickets').flush({ data: { tickets: [], siguiente_antes_de: null } });
+        http.expectNone('/api/v1/modulos/preguntas');
+      } else {
+        expect(router.url).toBe('/ayuda-soporte');
+        http.expectOne('/api/v1/modulos/preguntas').flush({ data: [] });
+        expect(harness.routeNativeElement?.textContent).toContain('Crear reporte');
+      }
+    },
+  );
+
   it.each([
     ['Roles y usuarios', '/perfil'],
     ['Gestión Agropecuaria', '/estadisticas'],

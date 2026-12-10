@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AutenticacionService } from '../../services/autenticacion';
 import { EnlacesLegalesComponent } from '../enlaces-legales';
 
 @Component({
@@ -11,5 +12,6 @@ import { EnlacesLegalesComponent } from '../enlaces-legales';
 })
 export class SiteFooterComponent {
   readonly mostrarAcceso = input(false);
+  protected readonly autenticacion = inject(AutenticacionService);
   protected readonly currentYear = new Date().getFullYear();
 }

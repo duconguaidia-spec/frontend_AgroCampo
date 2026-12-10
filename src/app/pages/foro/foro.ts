@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
+import { IconoComponent } from '../../shared/icono';
 import { PortadaPublicacionComponent } from '../../shared/portada-publicacion/portada-publicacion';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header';
@@ -29,7 +30,15 @@ type EdicionTema = Pick<TemaApi, 'titulo' | 'descripcion' | 'categoria_id'>;
 
 @Component({
   selector: 'app-foro',
-  imports: [CommonModule, FormsModule, RouterLink, PortadaPublicacionComponent, SiteHeaderComponent, SiteFooterComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    IconoComponent,
+    PortadaPublicacionComponent,
+    SiteHeaderComponent,
+    SiteFooterComponent,
+  ],
   templateUrl: './foro.html',
   styleUrl: './foro.css',
 })

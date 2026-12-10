@@ -47,23 +47,34 @@
       } @else {
         <div class="profile-summary">
           @if (perfil(); as datos) {
-            <button type="button" class="portrait" [disabled]="!datos.foto" aria-label="Ampliar foto de perfil" (click)="abrirModalFoto()">
-              @if (datos.foto) {
-                <img [src]="datos.foto" alt="" class="portrait-img" />
-              } @else {
-                {{ (datos.nombre.charAt(0) + datos.apellido.charAt(0)).toUpperCase() }}
+            <div class="profile-identity">
+              <button type="button" class="portrait" [disabled]="!datos.foto" aria-label="Ampliar foto de perfil" (click)="abrirModalFoto()">
+                @if (datos.foto) {
+                  <img [src]="datos.foto" alt="" class="portrait-img" />
+                } @else {
+                  {{ (datos.nombre.charAt(0) + datos.apellido.charAt(0)).toUpperCase() }}
+                }
+              </button>
+              <button type="button" class="foto-upload" [disabled]="ocupado()" (click)="fotoInput.click()">Cambiar foto</button>
+              <input #fotoInput type="file" accept="image/png,image/jpeg,image/gif" (change)="onFotoSeleccionada($event)" hidden />
+              <p class="role-pill">{{ datos.rol }}</p>
+              <h1>{{ datos.nombre }}<br />{{ datos.apellido }}</h1>
+              @if (datos.ubicacion) {
+                <p class="location"><app-icono nombre="ubicacion" /> {{ datos.ubicacion }}</p>
               }
-            </button>
-            <button type="button" class="foto-upload" [disabled]="ocupado()" (click)="fotoInput.click()">Cambiar foto</button>
-            <input #fotoInput type="file" accept="image/png,image/jpeg,image/gif" (change)="onFotoSeleccionada($event)" hidden />
-            <p class="role-pill">{{ datos.rol }}</p>
-            <h1>{{ datos.nombre }}<br />{{ datos.apellido }}</h1>
-            <p class="location"><app-icono nombre="ubicacion" /> {{ datos.ubicacion }}</p>
-            <div class="summary-note">
-              <strong>Perfil AgroCampo</strong>
-              <span>Actualiza tus datos e intereses para recibir contenido más relevante.</span>
             </div>
-            <button type="button" class="profile-action" [disabled]="ocupado()" (click)="iniciarEdicion()">Actualizar información</button>
+            <div class="profile-details">
+              <div class="summary-note">
+                <app-icono nombre="usuario" />
+                <div>
+                  <strong>Perfil AgroCampo</strong>
+                  <span>Actualiza tus datos e intereses para recibir contenido más relevante.</span>
+                </div>
+              </div>
+              <button type="button" class="profile-action" [disabled]="ocupado()" (click)="iniciarEdicion()">
+                Actualizar información <app-icono nombre="avanzar" />
+              </button>
+            </div>
           }
           @if (error()) { <p class="profile-error" role="alert">{{ error() }}</p> }
           <p class="profile-status" role="status">
