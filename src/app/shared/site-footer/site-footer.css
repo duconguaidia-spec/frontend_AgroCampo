@@ -7,11 +7,14 @@
 }
 .footer-content {
   display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
+  grid-template-columns: 2fr repeat(var(--columnas-footer, 3), 1fr);
   gap: 32px;
   max-width: 1440px;
   margin: auto;
   padding: 34px clamp(22px, 6vw, 94px) 28px;
+}
+.footer-content--sin-soporte {
+  --columnas-footer: 2;
 }
 .footer-brand > a {
   display: inline-flex;
@@ -94,7 +97,6 @@
 }
 .footer-legal {
   padding: 10px 16px;
-  border-top: 1px solid rgb(255 255 255 / 16%);
 }
 .copyright {
   margin: 0;

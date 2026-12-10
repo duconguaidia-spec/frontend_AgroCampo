@@ -159,5 +159,6 @@ describe('AyudaSoporteComponent', () => {
     reenvio.flush({ data: { id: 42 } });
     fixture.detectChanges();
     expect(vista.querySelector('.success')?.textContent).toContain('reporte #42');
+    expect(vista.querySelector('.success')?.textContent).toContain('disponible para el administrador');
   });
 });

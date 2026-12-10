@@ -88,6 +88,8 @@ describe('ForoComponent', () => {
   for (const rol of ['administrador', 'veterinario'] as const) {
     it(`permite a ${rol} actualizar el tema y conserva sus datos en la lista`, async () => {
       iniciarSesion(rol);
+      const vista: HTMLElement = fixture.nativeElement;
+      expect(vista.querySelector('.report-link') !== null).toBe(rol === 'veterinario');
       boton('Editar')!.click();
       fixture.detectChanges();
       await fixture.whenStable();

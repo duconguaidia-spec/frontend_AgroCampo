@@ -1,5 +1,6 @@
 <footer class="site-footer">
-  <div class="footer-content">
+  @let mostrarSoporte = !autenticacion.esAdministrador();
+  <div class="footer-content" [class.footer-content--sin-soporte]="!mostrarSoporte">
     <div class="footer-brand">
       <a routerLink="/inicio"><img src="assets/images/logo_agrocampo.png"
           alt="Logo AgroCampo" /><span>AgroCampo</span></a>
@@ -11,16 +12,23 @@
       }
     </div>
     <div class="footer-column">
-      <h2>Enlaces de ayuda</h2><a routerLink="/mas-informacion">Quiénes somos</a><a routerLink="/ayuda-soporte">Servicio
-        técnico</a><a routerLink="/foro">Comunidad AgroCampo</a>
+      <h2>Enlaces de ayuda</h2>
+      <a routerLink="/mas-informacion">Quiénes somos</a>
+      @if (mostrarSoporte) {
+        <a routerLink="/ayuda-soporte">Servicio técnico</a>
+      }
+      <a routerLink="/foro">Comunidad AgroCampo</a>
     </div>
     <div class="footer-column">
       <h2>Contacto</h2><span>+57 326 458 845</span><span>agroinfo&#64;agrocampo.co</span>
     </div>
-    <div class="footer-column">
-      <h2>Soporte</h2><a routerLink="/ayuda-soporte">Preguntas frecuentes</a><a routerLink="/ayuda-soporte">Reportar una
-        incidencia</a>
-    </div>
+    @if (mostrarSoporte) {
+      <div class="footer-column">
+        <h2>Soporte</h2>
+        <a routerLink="/ayuda-soporte">Preguntas frecuentes</a>
+        <a routerLink="/ayuda-soporte">Reportar una incidencia</a>
+      </div>
+    }
   </div>
   <div class="footer-legal"><app-enlaces-legales /></div>
   <p class="copyright">© {{ currentYear }} · Sistema de gestión de información agropecuaria y veterinaria AgroCampo</p>

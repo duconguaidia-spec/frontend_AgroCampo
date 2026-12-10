@@ -33,7 +33,11 @@
       @if (accountMenuOpen()) {
         <div class="account-panel">
           <a routerLink="/perfil" (click)="closeMenus()">Perfil de usuario</a>
-          <a routerLink="/ayuda-soporte" (click)="closeMenus()">Ayuda y soporte</a>
+          @if (autenticacion.esAdministrador()) {
+            <a routerLink="/notificaciones-soporte" (click)="closeMenus()">Notificaciones de soporte</a>
+          } @else {
+            <a routerLink="/ayuda-soporte" (click)="closeMenus()">Ayuda y soporte</a>
+          }
           <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
         </div>
       }

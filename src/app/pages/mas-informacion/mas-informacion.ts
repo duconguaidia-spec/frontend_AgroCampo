@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -24,7 +24,7 @@ interface Modulo {
 })
 export class MasInformacionComponent {
   protected readonly autenticacion = inject(AutenticacionService);
-  protected readonly modulos: Modulo[] = [
+  private readonly modulos: Modulo[] = [
     
     {
       titulo: 'Roles y usuarios',
@@ -70,6 +70,10 @@ export class MasInformacionComponent {
       ruta: '/ayuda-soporte',
     },
   ];
+
+  protected readonly modulosVisibles = computed(() => this.autenticacion.esAdministrador()
+    ? this.modulos.filter((modulo) => modulo.ruta !== '/ayuda-soporte')
+    : this.modulos);
 
   constructor() {
     if (!this.autenticacion.autenticado()) {
