@@ -11,7 +11,6 @@
         <p class="section-hero-description">
           Mantente informado con las últimas noticias y novedades del sector agropecuario.
         </p>
-
       </div>
     </section>
 
@@ -28,8 +27,13 @@
           />
         </label>
         @if (autenticacion.esAdministrador()) {
-          <button class="section-panel-action" type="button" [disabled]="ocupado()"
-            [attr.aria-expanded]="formularioVisible" (click)="abrirFormulario()">
+          <button
+            class="section-panel-action"
+            type="button"
+            [disabled]="ocupado()"
+            [attr.aria-expanded]="formularioVisible"
+            (click)="abrirFormulario()"
+          >
             Agregar noticia
           </button>
         }
@@ -126,20 +130,40 @@
         ================================================== -->
 
         <section class="news-content">
+
+
+          <!-- ENCABEZADO -->
+
           <div class="content-heading">
+
             <div>
-              <p class="section-eyebrow">ACTUALIDAD AGROPECUARIA</p>
-              <h2>Últimas noticias</h2>
+
+              <p class="section-eyebrow">
+                ACTUALIDAD AGROPECUARIA
+              </p>
+
+              <h2>
+                Últimas noticias
+              </h2>
+
             </div>
+
             <span class="results">
               {{ noticiasFiltradas.length }}
               {{ noticiasFiltradas.length === 1 ? 'resultado' : 'resultados' }}
             </span>
+
           </div>
+
+
+          <!-- =================================================
+               TARJETAS
+          ================================================== -->
 
           @if (mensajeGestion()) { <p class="news-status" role="status">{{ mensajeGestion() }}</p> }
 
           @if (noticiasFiltradas.length) {
+
             <div class="news-grid publication-grid">
               @for (noticia of noticiasFiltradas; track noticia.id) {
                 <article class="news-card publication-card">
@@ -149,7 +173,7 @@
                     <div class="publication-meta">
                       <span>{{ noticia.categoria }}</span>
                       @if (noticia.fecha) { <time>{{ noticia.fecha }}</time> }
-                      @if (noticia.fuente) { <span>{{ noticia.fuente }}</span> }
+                      @if (noticia.fuente) { <span>Fuente: {{ noticia.fuente }}</span> }
                     </div>
                     <p class="publication-excerpt">{{ noticia.resumen }}</p>
                   </a>
@@ -169,13 +193,30 @@
                 </article>
               }
             </div>
-          } @else {
-            <div class="empty-state">
-              <div class="empty-icon"><app-icono nombre="buscar" /></div>
-              <strong>No encontramos noticias</strong>
-              <span>Prueba con otra palabra o selecciona una categoría diferente.</span>
-            </div>
+
           }
+
+          @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <app-icono nombre="buscar" />
+              </div>
+
+              <strong>
+                No encontramos noticias
+              </strong>
+
+              <span>
+                Prueba con otra palabra o selecciona
+                una categoría diferente.
+              </span>
+
+            </div>
+
+          }
+
         </section>
 
 
@@ -200,10 +241,10 @@
 
           <ol>
 
-          @for (
-            noticia of noticias().slice(0, 5);
-            track noticia.id
-          ) {
+            @for (
+              noticia of noticias().slice(0, 5);
+              track noticia.id
+            ) {
 
               <li>
 
